@@ -22,7 +22,7 @@ export function RedBand() {
 
           <div className="h-full shrink-0 absolute lg:top-0 top-14 lg:left-0 left-24 lg:relative">
             <Image
-              src="/Gallery/band-text.svg"
+              src="/Gallery/band-text-4.svg"
               alt="Band Text"
               width={160}
               height={100}
@@ -33,8 +33,8 @@ export function RedBand() {
 
           <div className="h-[160%] md:h-[220%] lg:h-[250%] shrink-0">
             <Image
-              src="/Gallery/hb3.svg"
-              alt="HackByte 3.0"
+              src="/Gallery/hb4_logo.svg"
+              alt="HackByte 4.0"
               width={180}
               height={90}
               className="h-full w-auto object-contain"
