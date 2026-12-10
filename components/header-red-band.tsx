@@ -2,9 +2,9 @@ import Image from "next/image"
 
 export function RedBand() {
   return (
-    <div className="h-20 md:h-24 lg:h-28 w-[110%] -translate-x-[5%] bg-[#E91B2F] overflow-visible relative -rotate-3 mt-15">
+    <div className="h-20 md:h-24 lg:h-28 w-[110%] -translate-x-[5%] bg-[#FFD525] overflow-visible relative -rotate-3 mt-15 border-t-6 border-b-6 border-white">
       <div className="h-full w-full py-1">
-        <div className="h-full w-full bg-[url('/red-band-design.svg')] bg-repeat-x bg-size-[auto_100%] bg-left" />
+        <div className="h-full w-full bg-[url('/yellow-band-design.svg')] bg-repeat-x bg-size-[auto_100%] b g-left" />
       </div>
 
       <div className="absolute inset-0 py-1 px-6 md:px-12 lg:px-20 xl:px-36">
