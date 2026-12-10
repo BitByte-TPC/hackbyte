@@ -15,26 +15,16 @@ const allImages = [
   "9.jpg",
   "10.jpg",
   "11.jpg",
-  "hack 5th-01.jpg",
-  "hack 5th-02.jpg",
-  "hack 5th-03.jpg",
-  "hack 5th-04.jpg",
-  "hack 5th-05.jpg",
-  "hack 5th-06.jpg",
-  "hack 5th-07.jpg",
-  "hack 5th-08.jpg",
-  "hack 5th-09.jpg",
-  "hack 5th-10.jpg",
-  "hack 5th-11.jpg",
-  "hack 5th-12.jpg",
-  "hack 5th-13.jpg",
-  "hack 5th-14.jpg",
-  "hack 5th-16.jpg",
-  "hack 5th-17.jpg",
-  "hack 5th-23.jpg",
-  "hack 5th-24.jpg",
-  "hack 5th-33.jpg",
-  "hack 5th-40.jpg",
+  "12.jpg",
+  "13.jpg",
+  "14.jpg",
+  "15.jpg",
+  "16.jpg",
+  "17.jpg",
+  "18.jpg",
+  "19.jpg",
+  "20.jpg",
+  "21.jpg",
 ]
 
 // Split images into 3 columns
@@ -137,7 +127,7 @@ export function GalleryGrid() {
         }
       `}</style>
       <div className="grid grid-cols-3 gap-2 md:gap-4">
-        <MarqueeColumn images={column1} speed={0.5} direction="up" />
+        <MarqueeColumn images={column1} speed={0.6} direction="up" />
         <MarqueeColumn images={column2} speed={0.8} direction="down" />
         <MarqueeColumn images={column3} speed={0.6} direction="up" />
       </div>
