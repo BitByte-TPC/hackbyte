@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
       {
         source: "/prospectus",
         destination:
-          "https://drive.google.com/file/d/1I5ZFxc1wKfJIN8JRd-9YV2HmfQkOblrr/view",
+          "https://drive.google.com/file/d/1blHGsJxi7QvnNPAwxOuVTuetMbt_KccR/view",
         permanent: false,
       },
       {
