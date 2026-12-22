@@ -390,7 +390,7 @@ export default function SponsorsPage() {
                     />
                 </div>
 
-                <div className="w-full flex items-start justify-start sm:pt-50 pt-15 z-20 px-8 md:px-40">
+                <div className="w-full flex flex-col md:flex-row items-start md:items-center justify-between gap-6 sm:pt-50 pt-15 z-20 px-8 md:px-40">
                     <div className="flex items-center bg-[#3D1A5C] rounded-full border border-purple-700/50 h-10">
                         <button
                             onClick={() => setActiveTab("sponsors")}
@@ -413,6 +413,16 @@ export default function SponsorsPage() {
                             In Kind Sponsors
                         </button>
                     </div>
+
+                    {/* Sponsorship prospectus (redirect configured in next.config.ts) */}
+                    <a
+                        href="/prospectus"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center h-10 px-6 md:px-8 rounded-full border border-purple-700/50 bg-[#9E00F9] text-white font-semibold text-sm md:text-lg shadow-lg transition-all duration-300 hover:bg-[#7B00C7] hover:scale-105"
+                    >
+                        Explore Partnership Opportunities
+                    </a>
                 </div>
 
                 {/* Content based on active tab */}
