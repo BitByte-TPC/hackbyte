@@ -413,16 +413,6 @@ export default function SponsorsPage() {
                             In Kind Sponsors
                         </button>
                     </div>
-
-                    {/* Sponsorship prospectus (redirect configured in next.config.ts) */}
-                    <a
-                        href="/prospectus"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center h-10 px-6 md:px-8 rounded-full border border-purple-700/50 bg-[#9E00F9] text-white font-semibold text-sm md:text-lg shadow-lg transition-all duration-300 hover:bg-[#7B00C7] hover:scale-105"
-                    >
-                        Explore Partnership Opportunities
-                    </a>
                 </div>
 
                 {/* Content based on active tab */}
