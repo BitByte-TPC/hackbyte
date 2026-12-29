@@ -47,7 +47,7 @@ const FRAGMENT = /* glsl */ `
 function createPhoto(index: number) {
   const file = String(index + 1).padStart(2, "0");
   const uniforms = {
-    photo: { value: loadTexture(`/photos/${file}.webp`) },
+    photo: { value: loadTexture(`/photos/${file}.webp`, `/photos/small/${file}.webp`) },
     reveal: { value: 0 },
     visibility: { value: 1 },
     time: { value: 0 },

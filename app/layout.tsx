@@ -6,6 +6,7 @@ import { Experience } from "@/components/Experience";
 import { Fallback } from "@/components/Fallback";
 import { Header } from "@/components/Header";
 import { Crew, Menu, Photos, Schedule } from "@/components/Pages";
+import { EarlyScript } from "@/components/EarlyScript";
 import { ROUTES, SITE } from "@/content/site";
 import { ORIGIN } from "./metadata";
 import "./globals.css";
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`}>
       <head>
-        <link rel="preload" href="/models/ghost.glb" as="fetch" crossOrigin="anonymous" />
+        <EarlyScript />
       </head>
       <body data-page="home" data-section="boot" data-tone="dark">
         <Experience />
@@ -52,6 +53,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div id="flash" className="flash" aria-hidden="true" />
         <div id="progress" className="progress" role="status">
           <span className="visually-hidden">Loading</span>
+          <p className="progress-slow">Slow internet. Still loading.</p>
+          <p className="progress-offline">No internet. This will go on when it is back.</p>
         </div>
         <div id="track" aria-hidden="true" />
         <Fallback />

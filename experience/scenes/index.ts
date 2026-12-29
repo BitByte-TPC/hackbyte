@@ -1,4 +1,5 @@
 /** Builds each scene the first time it is needed, and keeps it. */
+import { state } from "../state";
 import type { Host, SceneId, SceneModule } from "../types";
 import { createBoot } from "./boot";
 import { createClawMachine } from "./claw";
@@ -29,7 +30,7 @@ export interface Scenes {
 let host: Host;
 
 const factories: { [Id in SceneId]: () => Scenes[Id] } = {
-  boot: () => createBoot(host, getScene("room")),
+  boot: () => createBoot(host, () => (state.isReady ? getScene("room") : null)),
   room: createRoom,
   swarm: createSwarm,
   hours: createHours,

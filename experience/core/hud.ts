@@ -63,12 +63,18 @@ export interface PanelPosition {
 let shownPanels = "";
 
 export const hud = {
+  /** The 3D has replaced the still picture of the monitor, and it can be turned on. */
+  setLive() {
+    body.classList.add("live");
+  },
+
+  /** How much of the ghost has arrived. The first part of the bar was for the code. */
   setProgress(share: number) {
-    elements.progress.style.setProperty("--progress", String(share));
+    elements.progress.style.setProperty("--progress", String(0.4 + 0.6 * share));
   },
 
   setReady() {
-    body.classList.add("ready");
+    body.classList.add("live", "ready");
   },
 
   /** The monitor is on, so the greeting goes away. */

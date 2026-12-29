@@ -60,6 +60,25 @@
   pointer-events: none;
 }
 
+/* Moves by itself while the code loads, because nothing can count that. */
+@property --creep {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes creep {
+  to {
+    --creep: 0.4;
+  }
+}
+
+@keyframes appear {
+  to {
+    visibility: visible;
+  }
+}
+
 /* Stands where the button of the greeting will be. */
 .progress {
   position: fixed;
@@ -77,11 +96,34 @@
   display: block;
   height: 100%;
   background: var(--mint);
-  transform: scaleX(var(--progress, 0));
+  transform: scaleX(max(var(--creep), var(--progress, 0)));
   transform-origin: left;
+  transition: transform 0.3s;
+  animation: creep 12s ease-out forwards;
 }
 
-body.ready .progress {
+.progress p {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: max-content;
+  color: #cfd4dc;
+  font-size: 15px;
+  translate: -50% 0;
+}
+
+.progress-slow {
+  visibility: hidden;
+  animation: appear 0s 8s forwards;
+}
+
+body.offline .progress-slow,
+body:not(.offline) .progress-offline {
+  display: none;
+}
+
+body.ready .progress,
+body.live:not(.powered) .progress {
   display: none;
 }
 

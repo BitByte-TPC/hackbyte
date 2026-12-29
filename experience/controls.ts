@@ -260,6 +260,18 @@ function listenToWindow() {
   addEventListener("popstate", () => navigation.show(new URL(location.href)));
 }
 
+/** The first button works before the ghost has arrived. The rest of the site does not. */
+export function listenForPower() {
+  sound.onChange(hud.setSoundOn);
+  const onClick = (event: MouseEvent) => {
+    if (closest(event, '[data-action="power"], .stage')) {
+      navigation.powerOn();
+    }
+  };
+  addEventListener("click", onClick);
+  return () => removeEventListener("click", onClick);
+}
+
 export function listen() {
   sound.onChange(hud.setSoundOn);
   listenToClicks();

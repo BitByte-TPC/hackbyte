@@ -1,4 +1,7 @@
-// Shrinks a Blender export for the web.  node scripts/optimise-models.mjs <in.glb> <out.glb>
+// Shrinks a Blender export for the web, and puts a zipped copy next to it.
+//   node scripts/optimise-models.mjs <in.glb> <out.glb>
+import { readFile, writeFile } from "node:fs/promises";
+import { gzipSync } from "node:zlib";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, meshopt, prune, resample } from "@gltf-transform/functions";
@@ -39,6 +42,7 @@ await document.transform(
   dropStillChannels,
   prune(),
   dedup(),
-  meshopt({ encoder: MeshoptEncoder, level: "medium" }),
+  meshopt({ encoder: MeshoptEncoder, level: "high" }),
 );
 await io.write(output, document);
+await writeFile(`${output}.gz`, gzipSync(await readFile(output), { level: 9 }));

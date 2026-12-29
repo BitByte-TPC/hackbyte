@@ -4,6 +4,7 @@
  * choice to mute is remembered.
  */
 import type { SceneId } from "../types";
+import { download, type Need } from "./download";
 import { prefersReducedMotion } from "./viewport";
 
 const EFFECTS = [
@@ -166,21 +167,18 @@ function buildGraph(): Graph {
   return { context, master, effects, lowpass, highpass, duck, level };
 }
 
-async function loadBuffer({ context }: Graph, url: string) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`${url} answered ${response.status}`);
-  }
-  return context.decodeAudioData(await response.arrayBuffer());
+async function loadBuffer({ context }: Graph, url: string, need: Need) {
+  const file = await download(url, need);
+  return context.decodeAudioData(await file.arrayBuffer());
 }
 
 function loadSounds(target: Graph) {
   for (const name of EFFECTS) {
-    loadBuffer(target, `/sfx/${name}.mp3`)
+    loadBuffer(target, `/sfx/${name}.mp3`, "effect")
       .then((buffer) => buffers.set(name, buffer))
       .catch((error) => console.warn(`Sound "${name}" is missing.`, error));
   }
-  loadBuffer(target, TRACK.url)
+  loadBuffer(target, TRACK.url, "music")
     .then((buffer) => startMusic(target, buffer))
     .catch((error) => console.warn("The music is missing.", error));
 }

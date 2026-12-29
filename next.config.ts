@@ -16,6 +16,8 @@ const MOVED_PAGES = {
 const CACHED_FOLDERS = ["models", "sfx", "music", "photos", "pins", "brand"];
 
 const nextConfig: NextConfig = {
+  // One file less that can get lost on the way. Without its styles the page would stay blank.
+  experimental: { inlineCss: true },
   async headers() {
     return CACHED_FOLDERS.map((folder) => ({
       source: `/${folder}/:file*`,

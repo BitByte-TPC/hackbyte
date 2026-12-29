@@ -1,4 +1,7 @@
-/** A dead monitor on a desk. Something in it is awake. */
+/**
+ * A dead monitor on a desk. Something in it is awake. Needs no downloads, so it can be turned on
+ * while the ghost is still on his way. There is no room then, and the monitor shows static.
+ */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { renderer } from "../core/renderer";
@@ -12,6 +15,8 @@ import { createMonitor } from "../kit/monitor";
 import { addPointLight, addSun, createCamera, createStage, hitTest } from "../kit/stage";
 import type { Host, SceneModule } from "../types";
 
+/** How far the power up goes without a room. The screen is all static at this point. */
+const STATIC_AT = 0.2;
 const POWER_ON_SECONDS = prefersReducedMotion ? 0.5 : 2.6;
 const SCREEN_ASPECT = 1.31;
 const ROOM_FOV = 30;
@@ -74,7 +79,7 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
-export function createBoot(host: Host, room: SceneModule) {
+export function createBoot(host: Host, getRoom: () => SceneModule | null) {
   const scene = createStage("#020203", 0.16);
   const camera = createCamera(28, [0, 0.5, 9.5], [0, 0.1, 0]);
 
@@ -118,6 +123,8 @@ export function createBoot(host: Host, room: SceneModule) {
 
   let isOn = false;
   let elapsed = 0;
+  /** The hero room, from the moment the monitor shows it. */
+  let room: SceneModule | null = null;
   let nextKnock = 2.2;
   let jolt = 0;
   let nextBlink = 2;
@@ -135,7 +142,7 @@ export function createBoot(host: Host, room: SceneModule) {
   }
 
   /** Draws the hero room onto the monitor, framed so it matches once the camera is inside. */
-  function drawPicture(zoom: number, time: number, dt: number) {
+  function drawPicture(room: SceneModule, zoom: number, time: number, dt: number) {
     const halfFov = Math.tan(THREE.MathUtils.degToRad(ROOM_FOV / 2));
     const fitted = THREE.MathUtils.radToDeg(
       2 * Math.atan(halfFov * Math.max(1, view.aspect / SCREEN_ASPECT)),
@@ -163,6 +170,7 @@ export function createBoot(host: Host, room: SceneModule) {
     enter() {
       isOn = false;
       elapsed = 0;
+      room = null;
       nextKnock = 2.2;
     },
 
@@ -170,7 +178,6 @@ export function createBoot(host: Host, room: SceneModule) {
       if (!isOn) {
         isOn = true;
         sound.play("power");
-        room.enter?.();
       }
     },
 
@@ -213,10 +220,19 @@ export function createBoot(host: Host, room: SceneModule) {
 
       let zoom = 0;
       if (isOn) {
+        if (!room) {
+          room = getRoom();
+          room?.enter?.();
+        }
         elapsed += dt / POWER_ON_SECONDS;
+        if (!room) {
+          elapsed = Math.min(elapsed, STATIC_AT);
+        }
         zoom = Math.max(0, (elapsed - 0.34) / 0.66) ** 3;
         screenLight.intensity = 7 * Math.min(1, elapsed * 3) * (1 - zoom);
-        drawPicture(zoom, time, dt);
+        if (room) {
+          drawPicture(room, zoom, time, dt);
+        }
         if (elapsed >= 1) {
           host.startStory();
         }

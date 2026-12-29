@@ -16,7 +16,30 @@
   color: #cfd4dc;
 }
 
-body:not(.ready) .boot .key,
+/* A still of experience/scenes/boot.ts, until the real one is there. Same height, same centre. */
+body[data-page="home"] .boot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #000 url("../images/monitor.webp") center / auto 100% no-repeat;
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
+}
+
+body.live .boot::before {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  body[data-page="home"] .boot::before {
+    background-image: url("../images/monitor-portrait.webp");
+  }
+}
+
+body:not(.live) .boot .key,
 body.powered .boot {
   visibility: hidden;
 }

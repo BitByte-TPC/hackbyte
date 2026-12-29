@@ -125,7 +125,10 @@ export function resizeRenderer() {
 export function compile({ scene, camera }: Shot) {
   matchAspect(camera);
   renderer.setRenderTarget(targets.next);
-  return renderer.compileAsync(scene, camera);
+  const compiled = renderer.compileAsync(scene, camera);
+  // While nothing is being drawn, the browser may sit on this work for a second before it starts.
+  renderer.getContext().flush();
+  return compiled;
 }
 
 /**

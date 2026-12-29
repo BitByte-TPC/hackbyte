@@ -65,6 +65,9 @@ function showGreeting() {
   cutTo("boot", "boot", "dark", 0);
 }
 
+/** The first screen, with the monitor still off. */
+export const isGreeting = ({ pathname, hash }: URL) => !toSubPage(pathname) && !toChapter(hash);
+
 /** Shows what an address stands for, without touching the address bar. */
 export function show(url: URL) {
   closeMenu({ silently: true });

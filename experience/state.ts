@@ -5,6 +5,8 @@ export const state = {
   page: "home" as PageId,
   section: "boot" as SectionId,
   scene: "boot" as SceneId,
+  /** The ghost has arrived, so every scene can be shown. */
+  isReady: false,
   /** The monitor is on and the chapters can be scrolled. */
   inStory: false,
 };

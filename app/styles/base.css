@@ -185,6 +185,11 @@ body.hot .stage {
   cursor: pointer;
 }
 
+/* The home page shows no time of day before the 3D is ready, so that font can wait. */
+body[data-page="home"]:not(.ready) {
+  --font-mono: monospace;
+}
+
 /* One screen each. experience/core/hud.ts moves them along with their scenes. */
 .panel {
   position: fixed;
