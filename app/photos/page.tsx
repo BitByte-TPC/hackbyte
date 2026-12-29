@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import { PAGE_TITLES } from "@/content/site";
+import { describePage } from "../metadata";
 
-export const metadata: Metadata = {
-  title: PAGE_TITLES.photos,
-  description: "What HackByte looked like last year.",
-  alternates: { canonical: "/photos" },
-};
+export const metadata = describePage("photos", "What HackByte looked like last year.");
 
 /** The layout holds the text and the 3D scene of this page. */
 export default function PhotosPage() {

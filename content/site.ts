@@ -5,7 +5,10 @@ export const SITE = {
   title: "HackByte 5.0 | IIITDMJ Hackathon",
   description:
     "36 hours of hacking at IIITDM Jabalpur, 2 to 4 April 2027. Free to enter. There is a ghost in the monitor.",
-  url: "https://hackbyte.in",
+  /** The official address. The bare domain redirects here. */
+  url: "https://www.hackbyte.in",
+  startDate: "2027-04-02",
+  endDate: "2027-04-04",
 } as const;
 
 /** The pages next to the home page. The server and the 3D engine both use these titles. */

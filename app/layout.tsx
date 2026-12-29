@@ -7,6 +7,7 @@ import { Fallback } from "@/components/Fallback";
 import { Header } from "@/components/Header";
 import { Crew, Menu, Photos, Schedule } from "@/components/Pages";
 import { ROUTES, SITE } from "@/content/site";
+import { ORIGIN } from "./metadata";
 import "./globals.css";
 
 const display = Jersey_10({ weight: "400", subsets: ["latin"], variable: "--font-display" });
@@ -15,19 +16,9 @@ const text = Figtree({ subsets: ["latin"], variable: "--font-text" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", preload: false });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
+  metadataBase: new URL(ORIGIN),
   title: { default: SITE.title, template: `%s | ${SITE.name}` },
   description: SITE.description,
-  keywords: ["Hackathon", "IIITDMJ", "Coding", "HackByte", "Jabalpur", "Tech Event"],
-  openGraph: {
-    title: SITE.title,
-    description: SITE.description,
-    url: SITE.url,
-    siteName: "HackByte",
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#000000", viewportFit: "cover" };

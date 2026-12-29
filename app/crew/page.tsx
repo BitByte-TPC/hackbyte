@@ -1,11 +1,9 @@
-import type { Metadata } from "next";
-import { PAGE_TITLES } from "@/content/site";
+import { describePage } from "../metadata";
 
-export const metadata: Metadata = {
-  title: PAGE_TITLES.crew,
-  description: "The students, speakers and mentors who run HackByte 5.0.",
-  alternates: { canonical: "/crew" },
-};
+export const metadata = describePage(
+  "crew",
+  "The students, speakers and mentors who run HackByte 5.0.",
+);
 
 /** The layout holds the text and the 3D scene of this page. */
 export default function CrewPage() {
