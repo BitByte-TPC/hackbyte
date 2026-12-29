@@ -64,22 +64,32 @@ function rescueLostFiles(patienceMs: number, patienceAfterLossMs: number) {
 }
 
 /**
- * The greeting works without the ghost, so there he can wait for the code. Every other address
- * needs him at once. Only the browser knows the part after the #, so this cannot be in the HTML.
+ * The greeting works without the ghost, so there he can wait for the code. It does need the sound of
+ * the monitor turning on before the first press. Every other address needs the ghost at once. Only
+ * the browser knows the part after the #, so this cannot be in the HTML.
  */
-function preloadGhost() {
-  if (location.pathname === "/" && !location.hash) {
+function preloadFirstFiles() {
+  const isGreeting = location.pathname === "/" && !location.hash;
+  let isMuted = false;
+  try {
+    isMuted = localStorage.getItem("hb-sound") === "0";
+  } catch {
+    // Storage is blocked, so nobody has muted anything.
+  }
+  if (isGreeting && isMuted) {
     return;
   }
-  for (const href of ["/models/ghost.glb.gz", "/models/crowd.glb"]) {
+  const files = isGreeting ? ["/sfx/tube-1.mp3"] : ["/models/ghost.glb.gz", "/models/crowd.glb"];
+  for (const href of files) {
     const link = document.createElement("link");
     Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href });
+    link.fetchPriority = isGreeting ? "low" : "auto";
     document.head.append(link);
   }
 }
 
 export function EarlyScript() {
   const rescue = `(${rescueLostFiles.toString()})(${PATIENCE_MS}, ${PATIENCE_AFTER_LOSS_MS});`;
-  const preload = `(${preloadGhost.toString()})();`;
+  const preload = `(${preloadFirstFiles.toString()})();`;
   return <script dangerouslySetInnerHTML={{ __html: rescue + preload }} />;
 }

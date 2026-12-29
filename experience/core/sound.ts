@@ -19,6 +19,7 @@ const EFFECTS = {
   clunk: { takes: 1, gain: 1.23 },
   crack: { takes: 3, gain: 1.6 },
   cut: { takes: 1, gain: 0.74 },
+  dive: { takes: 1, gain: 1.11 },
   fall: { takes: 1, gain: 0.57 },
   key: { takes: 3, gain: 1.3 },
   knock: { takes: 3, gain: 1.6 },
@@ -32,11 +33,15 @@ const EFFECTS = {
   slide: { takes: 3, gain: 1 },
   swarm: { takes: 1, gain: 0.59 },
   tick: { takes: 3, gain: 0.45 },
+  tube: { takes: 1, gain: 1.2 },
   whirr: { takes: 1, gain: 0.42 },
   win: { takes: 1, gain: 0.85 },
 } satisfies Record<string, { takes: number; gain: number }>;
 
 export type Effect = keyof typeof EFFECTS;
+
+/** What the first screen sounds like when it turns on. These have to be here before the first press. */
+const OPENING: readonly Effect[] = ["tube", "dive"];
 
 /** Effects that push the music down for a moment, and how far. */
 const MUSIC_DUCK: Partial<Record<Effect, number>> = {
@@ -97,8 +102,12 @@ interface Graph {
 }
 
 const buffers = new Map<Effect, AudioBuffer[]>();
+const prepared = new Set<Effect>();
 const lastPlayed = new Map<Effect, { time: number; take: AudioBuffer }>();
 let graph: Graph | null = null;
+let isLoading = false;
+/** A turn-on sound that arrives before this moment still finds the screen full of static. */
+let tubeDeadline = 0;
 let music: AudioBufferSourceNode | null = null;
 let musicPosition = 0;
 let musicClock = 0;
@@ -144,7 +153,7 @@ function buildGraph(): Graph {
   limiter.attack.value = 0.002;
   limiter.release.value = 0.12;
 
-  const master = createGain(0);
+  const master = createGain(1);
   const effects = createGain(0.5);
   const lowpass = createFilter("lowpass", 300);
   const highpass = createFilter("highpass", 20);
@@ -157,13 +166,22 @@ function buildGraph(): Graph {
   return { context, master, effects, lowpass, highpass, duck, level };
 }
 
-async function loadBuffer({ context }: Graph, url: string, need: Need) {
+async function loadBuffer(context: BaseAudioContext, url: string, need: Need) {
   const file = await download(url, need);
   return context.decodeAudioData(await file.arrayBuffer());
 }
 
+async function loadTake(context: BaseAudioContext, name: Effect, take: number, need: Need) {
+  try {
+    const buffer = await loadBuffer(context, `/sfx/${name}-${take}.mp3`, need);
+    buffers.set(name, [...(buffers.get(name) ?? []), buffer]);
+  } catch (error) {
+    console.warn(`Sound "${name}" is missing.`, error);
+  }
+}
+
 function loadSounds(target: Graph) {
-  const names = Object.keys(EFFECTS) as Effect[];
+  const names = (Object.keys(EFFECTS) as Effect[]).filter((name) => !prepared.has(name));
   // One take of everything first, so a slow connection hears every effect before it hears variety.
   const files = names
     .flatMap((name) =>
@@ -171,11 +189,9 @@ function loadSounds(target: Graph) {
     )
     .sort((a, b) => a.take - b.take);
   for (const { name, take } of files) {
-    loadBuffer(target, `/sfx/${name}-${take}.mp3`, "effect")
-      .then((buffer) => buffers.set(name, [...(buffers.get(name) ?? []), buffer]))
-      .catch((error) => console.warn(`Sound "${name}" is missing.`, error));
+    void loadTake(target.context, name, take, "effect");
   }
-  loadBuffer(target, TRACK.url, "music")
+  loadBuffer(target.context, TRACK.url, "music")
     .then((buffer) => startMusic(target, buffer))
     .catch((error) => console.warn("The music is missing.", error));
 }
@@ -218,6 +234,28 @@ export const sound = {
     onChange = listener;
   },
 
+  /**
+   * Fetches the opening before the monitor is turned on. Browsers allow no sound until the first
+   * press, but an offline context may decode one, so it can play the moment that press comes.
+   */
+  prepare() {
+    if (!readPreference()) {
+      return;
+    }
+    const decoder = new OfflineAudioContext(1, 1, 48000);
+    for (const name of OPENING) {
+      prepared.add(name);
+      void loadTake(decoder, name, 1, "model").then(() => {
+        if (name === "tube" && performance.now() < tubeDeadline) {
+          sound.play("tube");
+        }
+      });
+    }
+    // Opening the speakers takes a moment. Done as the press starts, it is over when the press ends.
+    const openSpeakers = () => (graph ??= buildGraph());
+    addEventListener("pointerdown", openSpeakers, { once: true, passive: true });
+  },
+
   /** The monitor is on: start with sound, unless this visitor muted the site before. */
   start() {
     sound.setEnabled(readPreference(), false);
@@ -229,8 +267,11 @@ export const sound = {
     if (remember) {
       savePreference(value);
     }
-    if (value && !graph) {
-      graph = buildGraph();
+    if (value) {
+      graph ??= buildGraph();
+    }
+    if (value && graph && !isLoading) {
+      isLoading = true;
       loadSounds(graph);
     }
     if (!graph) {
@@ -248,10 +289,17 @@ export const sound = {
   /** `volume` and `pitch` are multipliers. `pan` goes from -1, left, to 1, right. */
   play(name: Effect, { volume = 1, pitch = 1, pan = 0 } = {}) {
     const takes = buffers.get(name);
-    if (!enabled || !takes || graph?.context.state !== "running") {
+    if (name === "tube" && !takes) {
+      tubeDeadline = performance.now() + 2500;
+    }
+    if (!enabled || !takes || !graph) {
       return;
     }
     const { context, effects, duck } = graph;
+    // The press that plays the tube also wakes the audio up. It sounds as soon as that is done.
+    if (context.state !== "running" && name !== "tube") {
+      return;
+    }
     const now = context.currentTime;
     const last = lastPlayed.get(name);
     if (last && now - last.time < 0.05) {

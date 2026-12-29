@@ -17,6 +17,8 @@ import type { Host, SceneModule } from "../types";
 
 /** How far the power up goes without a room. The screen is all static at this point. */
 const STATIC_AT = 0.2;
+/** How far the power up is when the camera starts to fly into the screen. */
+const DIVE_AT = 0.34;
 const POWER_ON_SECONDS = prefersReducedMotion ? 0.5 : 2.6;
 const SCREEN_ASPECT = 1.31;
 const ROOM_FOV = 30;
@@ -126,6 +128,7 @@ export function createBoot(host: Host, getRoom: () => SceneModule | null) {
   /** The hero room, from the moment the monitor shows it. */
   let room: SceneModule | null = null;
   let nextKnock = 2.2;
+  let isDiving = false;
   let jolt = 0;
   let nextBlink = 2;
   let blink = 0;
@@ -171,13 +174,14 @@ export function createBoot(host: Host, getRoom: () => SceneModule | null) {
       isOn = false;
       elapsed = 0;
       room = null;
+      isDiving = false;
       nextKnock = 2.2;
     },
 
     turnOn() {
       if (!isOn) {
         isOn = true;
-        sound.play("power");
+        sound.play("tube");
       }
     },
 
@@ -228,7 +232,13 @@ export function createBoot(host: Host, getRoom: () => SceneModule | null) {
         if (!room) {
           elapsed = Math.min(elapsed, STATIC_AT);
         }
-        zoom = Math.max(0, (elapsed - 0.34) / 0.66) ** 3;
+        zoom = Math.max(0, (elapsed - DIVE_AT) / (1 - DIVE_AT)) ** 3;
+        if (elapsed >= DIVE_AT && !isDiving) {
+          isDiving = true;
+          if (!prefersReducedMotion) {
+            sound.play("dive");
+          }
+        }
         screenLight.intensity = 7 * Math.min(1, elapsed * 3) * (1 - zoom);
         if (room) {
           drawPicture(room, zoom, time, dt);

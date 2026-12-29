@@ -2,6 +2,7 @@
 import { listen, listenForPower } from "./controls";
 import { hud } from "./core/hud";
 import { compile, prewarm, prewarmSeam } from "./core/renderer";
+import { sound } from "./core/sound";
 import { getHandover, isOnScreen } from "./director";
 import { loadAssets } from "./kit/assets";
 import { layout } from "./layout";
@@ -48,6 +49,7 @@ async function prepareLaterScenes() {
 
 /** The monitor can be turned on before the ghost has arrived. It shows static until he does. */
 async function showGreeting(url: URL) {
+  sound.prepare();
   const boot = getScene("boot");
   layout();
   await compile(boot);
