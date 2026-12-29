@@ -1,0 +1,223 @@
+/**
+ * The HTML around the 3D. React renders the markup once (see components/), and from then on this
+ * module is the only one that changes it.
+ */
+import type { Prize, ScheduleDay, Stop } from "@/content/site";
+import type { SectionId, Tone } from "../types";
+import { view } from "./viewport";
+
+function byId<T extends HTMLElement = HTMLElement>(id: string) {
+  const element = document.getElementById(id);
+  if (!element) {
+    throw new Error(`The page has no #${id}`);
+  }
+  return element as T;
+}
+
+const { body } = document;
+const elements = {
+  header: byId("header"),
+  menuLabel: byId("menu-label"),
+  menuButton: byId("menu-button"),
+  soundButton: byId("sound-button"),
+  stopTime: byId("stop-time"),
+  stopTitle: byId("stop-title"),
+  stopPlace: byId("stop-place"),
+  prizes: byId("prizes"),
+  won: byId("won"),
+  wonRupee: byId("won-rupee"),
+  wonTitle: byId("won-title"),
+  wonTask: byId("won-task"),
+  wonSponsor: byId("won-sponsor"),
+  answer: byId("answer"),
+  answerDetail: byId("answer-detail"),
+  hero: byId("hero"),
+  finale: byId("register"),
+  photos: byId("photos"),
+  label: byId("label"),
+  toast: byId("toast"),
+  progress: byId("progress"),
+  track: byId("track"),
+};
+const stats = [...document.querySelectorAll<HTMLElement>("[data-stat]")];
+const playButtons = [...document.querySelectorAll<HTMLElement>("[data-play]")];
+const questionButtons = [...document.querySelectorAll<HTMLElement>("[data-question]")];
+const crewTabs = [...document.querySelectorAll<HTMLElement>("[data-crew-group]")];
+const days = [...document.querySelectorAll<HTMLElement>("[data-day]")];
+const panels = [...document.querySelectorAll<HTMLElement>("[data-section]")];
+
+/** Runs every frame, so it only touches the page when something changed. */
+function setDataset(element: HTMLElement, key: string, value: string) {
+  if (element.dataset[key] !== value) {
+    element.dataset[key] = value;
+  }
+}
+
+/** A panel on screen, and how far it has scrolled away from its own place, in screens. */
+export interface PanelPosition {
+  section: SectionId;
+  offset: number;
+}
+
+let shownPanels = "";
+
+export const hud = {
+  setProgress(share: number) {
+    elements.progress.style.setProperty("--progress", String(share));
+  },
+
+  setReady() {
+    body.classList.add("ready");
+  },
+
+  /** The monitor is on, so the greeting goes away. */
+  setPowered(powered: boolean) {
+    body.classList.toggle("powered", powered);
+  },
+
+  setPage(page: string) {
+    body.dataset.page = page;
+  },
+
+  setSection(section: SectionId) {
+    body.dataset.section = section;
+  },
+
+  setTone(tone: Tone) {
+    setDataset(body, "tone", tone);
+  },
+
+  /** The header changes later than the page, when the seam has passed it. */
+  setHeaderTone(tone: Tone) {
+    setDataset(elements.header, "tone", tone);
+  },
+
+  /** Moves the text panels along with their scenes. */
+  setPanels(positions: PanelPosition[]) {
+    const key = positions.map(({ section, offset }) => `${section}:${offset}`).join();
+    if (key === shownPanels) {
+      return;
+    }
+    shownPanels = key;
+    for (const panel of panels) {
+      const position = positions.find(({ section }) => section === panel.dataset.section);
+      const offset = position?.offset ?? 0;
+      panel.classList.toggle("on", Boolean(position));
+      panel.classList.toggle("leaving", offset < 0);
+      panel.style.transform = offset ? `translate3d(0, ${offset * 100}%, 0)` : "";
+      if (offset < 0) {
+        panel.style.setProperty("--gone", `${-offset * view.height}px`);
+      }
+    }
+  },
+
+  setHeroAway(away: boolean) {
+    elements.hero.classList.toggle("away", away);
+  },
+
+  setPhotosEnded(ended: boolean) {
+    elements.photos.classList.toggle("end", ended);
+  },
+
+  /** How far the page can scroll. The 3D canvas itself never moves. */
+  setTrackHeight(pixels: number) {
+    elements.track.style.height = `${pixels}px`;
+  },
+
+  setMenuOpen(open: boolean) {
+    elements.menuButton.setAttribute("aria-expanded", String(open));
+    elements.menuLabel.textContent = open ? "Close" : "Menu";
+  },
+
+  setSoundOn(on: boolean) {
+    elements.soundButton.setAttribute("aria-pressed", String(on));
+  },
+
+  setAutoplay(on: boolean) {
+    body.classList.toggle("autoplay", on);
+    for (const button of playButtons) {
+      button.setAttribute("aria-pressed", String(on));
+    }
+  },
+
+  setCrewGroup(group: string) {
+    for (const tab of crewTabs) {
+      tab.setAttribute("aria-pressed", String(tab.dataset.crewGroup === group));
+    }
+  },
+
+  /** The last day of the schedule whose heading has passed the middle of the screen. */
+  getCurrentDay() {
+    const passed = days.findLast((day) => day.getBoundingClientRect().top < view.height * 0.55);
+    return (passed ?? days[0]).dataset.day as ScheduleDay["id"];
+  },
+
+  setHot(hot: boolean) {
+    body.classList.toggle("hot", hot);
+  },
+
+  showStat(index: number) {
+    stats.forEach((stat, i) => stat.classList.toggle("on", i === index));
+  },
+
+  showStop({ time, title, place }: Stop) {
+    elements.stopTime.textContent = time;
+    elements.stopTitle.textContent = title;
+    elements.stopPlace.textContent = place;
+  },
+
+  showPrize(prize: Prize | null) {
+    elements.prizes.classList.toggle("has-won", Boolean(prize));
+    elements.won.hidden = !prize;
+    if (prize) {
+      elements.wonRupee.toggleAttribute("hidden", !prize.win.startsWith("₹"));
+      elements.wonTitle.textContent = prize.win.replace("₹", "");
+      elements.wonTask.textContent = prize.task;
+      elements.wonSponsor.textContent = prize.sponsor;
+    }
+  },
+
+  startAnswer(questionIndex: number) {
+    questionButtons.forEach((button, i) =>
+      button.setAttribute("aria-pressed", String(i === questionIndex)),
+    );
+    elements.answer.textContent = "";
+    elements.answerDetail.textContent = "";
+  },
+
+  spellAnswer(letters: string) {
+    elements.answer.textContent += letters;
+  },
+
+  finishAnswer(detail: string) {
+    elements.answerDetail.textContent = detail;
+  },
+
+  /** The last page, once the glass is gone. */
+  setFree(free: boolean) {
+    elements.finale.classList.toggle("is-free", free);
+    elements.finale.dataset.tone = free ? "light" : "dark";
+  },
+
+  /** One line in large type, for whatever the pointer is on. */
+  toast(message: string | null) {
+    elements.toast.classList.toggle("on", Boolean(message));
+    if (message) {
+      elements.toast.textContent = message;
+    }
+  },
+
+  /** A name tag that floats over a point in the 3D scene. */
+  label(text: string | null, x = 0, y = 0) {
+    const { label } = elements;
+    label.classList.toggle("on", Boolean(text));
+    if (!text) {
+      return;
+    }
+    label.textContent = text;
+    const left = ((x + 1) / 2) * view.width - label.offsetWidth / 2;
+    const top = ((1 - y) / 2) * view.height - label.offsetHeight - 6;
+    const maxLeft = view.width - label.offsetWidth - 12;
+    label.style.transform = `translate(${Math.min(maxLeft, Math.max(12, left))}px, ${top}px)`;
+  },
+};
