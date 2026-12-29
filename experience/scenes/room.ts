@@ -15,8 +15,11 @@ import { createWetFloor } from "../kit/wetFloor";
 
 const COLUMNS = 380;
 const ROWS = 260;
-/** Frames of the knock clip where his fist meets the glass, at 24 frames a second. */
-const KNOCK_FRAMES = [14, 22, 30];
+/**
+ * Frames of the knock clip where his fist hits the glass, at 24 frames a second. The small dip at
+ * frame 14 is not one of them: his fist is already there, so it looks like he is raising his hand.
+ */
+const KNOCK_FRAMES = [22, 30];
 const REACTIONS = ["cheer", "hop", "scared"] as const;
 const FIDGETS = ["wave", "hop", "wave"] as const;
 

@@ -11,7 +11,7 @@ The licence asks for a visible credit. The "Music by Kevin MacLeod" link in the 
 
 ## Sound effects
 
-All 21 files in `public/sfx/` were made with earshot, which lets you use its output in any product without credit.
+Every file in `public/sfx/` was cut and layered from sounds made with earshot, which lets you use its output in any product without credit. `experience/core/sound.ts` lists the effects, how many takes each has and how loud it plays.
 
 ## Fonts
 

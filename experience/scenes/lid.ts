@@ -22,8 +22,10 @@ const TONES: Record<StickerTone, [background: string, text: string]> = {
   acid: ["#f2ff59", "#0b0b10"],
   peach: ["#fec3b5", "#0b0b10"],
 };
-/** Everything is stuck on after this many seconds. */
-const STICK_SECONDS = 1.7;
+/** Everything is stuck on after this many seconds: one sticker on every sixteenth note of the music. */
+const STICK_SECONDS = 2.72;
+/** How far into its flight a sticker touches the lid. */
+const TOUCHDOWN = 0.87;
 const TEXT_SCALE = 8;
 const LINE_GAP = 3.5;
 /** The white rim around a sticker, in canvas pixels. */
@@ -234,8 +236,9 @@ export function createLid() {
     if (next !== hovered) {
       hovered = next;
       hud.toast(next?.sponsor.name ?? null);
-      if (next) {
-        sound.play("peel");
+      // While they are still landing, the one on top changes without anyone touching it.
+      if (next && elapsed > STICK_SECONDS) {
+        sound.play("peel", { pan: next.mesh.position.x * 0.2 });
       }
     }
   }
@@ -250,13 +253,15 @@ export function createLid() {
     mesh.visible = true;
     const before = sticker.stuck;
     sticker.stuck = clamp(before + dt / 0.34);
-    if (before < 0.55 && sticker.stuck >= 0.55) {
+    if (before < TOUCHDOWN && sticker.stuck >= TOUCHDOWN) {
       bump = 1;
-      sound.play("slap");
+      // Each one lands a little higher than the last, so a full lid sounds like a run and not a volley.
+      const pitch = 0.88 + (index / stickers.length) * 0.5;
+      sound.play("slap", { pitch, pan: mesh.position.x * 0.2 });
     }
     peel.value = damp(peel.value, sticker === hovered ? 1 : 0, 9, dt);
     mesh.scale.setScalar(2.6 - 1.6 * easeOutBack(sticker.stuck));
-    mesh.position.z = layer + (1 - Math.min(1, sticker.stuck * 1.15)) * 3 + peel.value * 0.05;
+    mesh.position.z = layer + (1 - Math.min(1, sticker.stuck / TOUCHDOWN)) * 3 + peel.value * 0.05;
     mesh.material.opacity = Math.min(1, sticker.stuck * 4);
   }
 

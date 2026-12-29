@@ -4,49 +4,39 @@
  * choice to mute is remembered.
  */
 import type { SceneId } from "../types";
+import { pickRandom } from "../kit/math";
 import { download, type Need } from "./download";
 import { prefersReducedMotion } from "./viewport";
 
-const EFFECTS = [
-  "alarm",
-  "boom",
-  "boop",
-  "clunk",
-  "crack",
-  "cut",
-  "fall",
-  "key",
-  "knock",
-  "peel",
-  "ping",
-  "power",
-  "press",
-  "shatter",
-  "shutter",
-  "slap",
-  "slide",
-  "swarm",
-  "tick",
-  "whirr",
-  "win",
-] as const;
+/**
+ * Every effect: how many recordings of it there are, and its volume. Things that happen over and over
+ * have a few takes, so the same sound never plays twice in a row. The files are `<name>-<take>.mp3`.
+ */
+const EFFECTS = {
+  alarm: { takes: 1, gain: 0.56 },
+  boom: { takes: 1, gain: 1.4 },
+  boop: { takes: 3, gain: 0.79 },
+  clunk: { takes: 1, gain: 1.23 },
+  crack: { takes: 3, gain: 1.6 },
+  cut: { takes: 1, gain: 0.74 },
+  fall: { takes: 1, gain: 0.57 },
+  key: { takes: 3, gain: 1.3 },
+  knock: { takes: 3, gain: 1.6 },
+  peel: { takes: 3, gain: 0.62 },
+  ping: { takes: 3, gain: 0.8 },
+  power: { takes: 1, gain: 1.5 },
+  press: { takes: 2, gain: 0.79 },
+  shatter: { takes: 1, gain: 1.5 },
+  shutter: { takes: 2, gain: 1.3 },
+  slap: { takes: 5, gain: 0.69 },
+  slide: { takes: 3, gain: 1 },
+  swarm: { takes: 1, gain: 0.59 },
+  tick: { takes: 3, gain: 0.45 },
+  whirr: { takes: 1, gain: 0.42 },
+  win: { takes: 1, gain: 0.85 },
+} satisfies Record<string, { takes: number; gain: number }>;
 
-export type Effect = (typeof EFFECTS)[number];
-
-const EFFECT_GAIN: Partial<Record<Effect, number>> = {
-  alarm: 0.45,
-  boom: 1.1,
-  boop: 0.65,
-  clunk: 0.7,
-  cut: 0.5,
-  fall: 0.55,
-  key: 0.55,
-  ping: 0.7,
-  press: 0.5,
-  slide: 0.6,
-  tick: 0.22,
-  whirr: 0.35,
-};
+export type Effect = keyof typeof EFFECTS;
 
 /** Effects that push the music down for a moment, and how far. */
 const MUSIC_DUCK: Partial<Record<Effect, number>> = {
@@ -106,8 +96,8 @@ interface Graph {
   level: GainNode;
 }
 
-const buffers = new Map<Effect, AudioBuffer>();
-const lastPlayed = new Map<Effect, number>();
+const buffers = new Map<Effect, AudioBuffer[]>();
+const lastPlayed = new Map<Effect, { time: number; take: AudioBuffer }>();
 let graph: Graph | null = null;
 let music: AudioBufferSourceNode | null = null;
 let musicPosition = 0;
@@ -173,9 +163,16 @@ async function loadBuffer({ context }: Graph, url: string, need: Need) {
 }
 
 function loadSounds(target: Graph) {
-  for (const name of EFFECTS) {
-    loadBuffer(target, `/sfx/${name}.mp3`, "effect")
-      .then((buffer) => buffers.set(name, buffer))
+  const names = Object.keys(EFFECTS) as Effect[];
+  // One take of everything first, so a slow connection hears every effect before it hears variety.
+  const files = names
+    .flatMap((name) =>
+      Array.from({ length: EFFECTS[name].takes }, (_, i) => ({ name, take: i + 1 })),
+    )
+    .sort((a, b) => a.take - b.take);
+  for (const { name, take } of files) {
+    loadBuffer(target, `/sfx/${name}-${take}.mp3`, "effect")
+      .then((buffer) => buffers.set(name, [...(buffers.get(name) ?? []), buffer]))
       .catch((error) => console.warn(`Sound "${name}" is missing.`, error));
   }
   loadBuffer(target, TRACK.url, "music")
@@ -248,24 +245,30 @@ export const sound = {
     }
   },
 
-  play(name: Effect) {
-    const buffer = buffers.get(name);
-    if (!enabled || !buffer || graph?.context.state !== "running") {
+  /** `volume` and `pitch` are multipliers. `pan` goes from -1, left, to 1, right. */
+  play(name: Effect, { volume = 1, pitch = 1, pan = 0 } = {}) {
+    const takes = buffers.get(name);
+    if (!enabled || !takes || graph?.context.state !== "running") {
       return;
     }
     const { context, effects, duck } = graph;
     const now = context.currentTime;
-    if (now - (lastPlayed.get(name) ?? -1) < 0.05) {
+    const last = lastPlayed.get(name);
+    if (last && now - last.time < 0.05) {
       return;
     }
-    lastPlayed.set(name, now);
+    const fresh = takes.filter((take) => take !== last?.take);
+    const take = pickRandom(fresh.length ? fresh : takes);
+    lastPlayed.set(name, { time: now, take });
 
     const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.playbackRate.value = 0.96 + Math.random() * 0.08;
+    source.buffer = take;
+    source.playbackRate.value = pitch * (0.97 + Math.random() * 0.06);
     const gain = context.createGain();
-    gain.gain.value = EFFECT_GAIN[name] ?? 1;
-    source.connect(gain).connect(effects);
+    gain.gain.value = EFFECTS[name].gain * volume;
+    const panner = context.createStereoPanner();
+    panner.pan.value = pan;
+    source.connect(gain).connect(panner).connect(effects);
     source.start();
 
     const duckTo = MUSIC_DUCK[name];
