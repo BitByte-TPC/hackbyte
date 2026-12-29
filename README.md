@@ -2,6 +2,8 @@
 
 The site of HackByte 5.0, the hackathon of IIITDM Jabalpur. A ghost is stuck in an old monitor, and scrolling lets him out.
 
+**Changing text, colours, pictures, 3D or sound?** Read [`DESIGN.md`](DESIGN.md) first. It has the rules of the style and a recipe for every common change.
+
 It is a Next.js app. The text is server rendered HTML. The 3D behind it is plain three.js and starts after the page is on screen.
 
 ## Run it
@@ -22,6 +24,7 @@ npm run dev
 | `npm run slow -- 3g`     | the built site on bad internet, see below       |
 | `npm run build-previews` | small stand-ins, after a photo or a pin changes |
 | `npm run set-photo`      | the photo on a name badge, see below            |
+| `npm run set-logo`       | the logo on a sponsor's cartridge, see below    |
 
 ## Change the content
 
@@ -29,8 +32,8 @@ Almost everything people read or click is in [`content/site.ts`](content/site.ts
 
 - **A new photo**: add `public/photos/20.webp`, raise `PHOTO_COUNT` and run `npm run build-previews`.
 - **A person with a name badge**: change the name in `CREW`, and the links and job title in [`content/people.ts`](content/people.ts), then set the photo by its number in the list: `npm run set-photo -- mentors 3 photo.jpg`. When a picture gets a new row, raise `rows` in `PHOTO_SHEETS`.
-- **A sponsor**: [`content/sponsors.ts`](content/sponsors.ts) holds the sticker and the page. Their prize comes from `PRIZES`. Photos go in `public/sponsor-photos/<slug>/`, with the file names in `photos`.
-- **A new prize**: add it to `PRIZES`. Its `pin` is one of the names in `experience/kit/badges.ts`.
+- **A sponsor**: [`content/sponsors.ts`](content/sponsors.ts) holds the sticker, the cartridge on `/sponsors` and the page. Prepare the logo with `npm run set-logo -- <slug> logo.png`. Their prize comes from `PRIZES`. Photos go in `public/sponsor-photos/<slug>/`, with the file names in `photos`.
+- **A new prize**: change one in `PRIZES`. The claw machine holds ten. Its `pin` is one of the names in `experience/kit/badges.ts`.
 - **A short link** such as `/prospectus`: `next.config.ts`.
 
 ## Where things are
@@ -51,6 +54,7 @@ experience/   the 3D
   kit/            shared parts: ghost, monitor, keycap, LED wall, pins
   scenes/         one file per scene
 blender/      the source of the 3D ghost
+docs/         pictures for DESIGN.md
 public/       models, sounds, photos
 ```
 
