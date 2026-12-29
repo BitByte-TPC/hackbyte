@@ -1,0 +1,5 @@
+# The Netlify project has the Lighthouse plugin switched on, pinned to a version that stops at Node 19.
+# Next.js 16 needs Node 20.9 or newer, so this moves the plugin to the version that runs on both.
+[[plugins]]
+package = "@netlify/plugin-lighthouse"
+pinned_version = "6"
