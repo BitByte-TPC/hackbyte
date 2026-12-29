@@ -174,3 +174,40 @@ body[data-section="schedule"]::before {
     font-size: 37.333px;
   }
 }
+
+/* Before the 3D has started. components/StartMark.tsx says which page was asked for. */
+
+body:not(.ready):has([data-start="schedule"]) .schedule-page {
+  display: block;
+}
+
+/* The LED wall will show the day. */
+body:not(.ready):has([data-start="schedule"]) .day::before {
+  content: attr(data-day);
+  display: block;
+  margin-bottom: 20px;
+  color: var(--mint);
+  font: 400 var(--display-4) / 0.72 var(--font-display);
+}
+
+body:not(.ready):has([data-start="schedule"]) .progress {
+  left: 23.5vw;
+}
+
+body:not(.ready):has([data-start="photos"]) .photos,
+body:not(.ready):has([data-start="crew"]) .crew {
+  color: #fff;
+  visibility: visible;
+}
+
+body:not(.ready) .crew-tabs {
+  display: none;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  body:not(.ready):has([data-start="schedule"]) .progress {
+    top: 40px;
+    bottom: auto;
+    left: 50%;
+  }
+}

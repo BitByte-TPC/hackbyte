@@ -41,7 +41,10 @@ function setPage(page: PageId) {
   document.title = page === "home" ? SITE.title : `${PAGE_TITLES[page]} | ${SITE.name}`;
   layout();
   lenis.start();
-  jumpTo(0);
+  // On slow internet people may be reading the schedule by the time the 3D starts.
+  if (!isFirstPage) {
+    jumpTo(0);
+  }
 }
 
 function enterStory() {

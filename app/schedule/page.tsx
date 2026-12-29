@@ -1,3 +1,4 @@
+import { StartMark } from "@/components/StartMark";
 import { describePage } from "../metadata";
 
 export const metadata = describePage(
@@ -7,5 +8,5 @@ export const metadata = describePage(
 
 /** The layout holds the text and the 3D scene of this page. */
 export default function SchedulePage() {
-  return null;
+  return <StartMark page="schedule" />;
 }
