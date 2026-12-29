@@ -15,6 +15,7 @@
     "optimise-models": "node scripts/optimise-models.mjs",
     "build-previews": "node scripts/build-previews.mjs",
     "set-photo": "node scripts/set-photo.mjs",
+    "set-logo": "node scripts/set-logo.mjs",
     "slow": "node scripts/slow-network.mjs"
   },
   "dependencies": {

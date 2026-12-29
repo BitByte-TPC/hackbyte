@@ -23,7 +23,7 @@ function Prize({ sponsor }: { sponsor: Sponsor }) {
 }
 
 function SponsorPage({ sponsor }: { sponsor: Sponsor }) {
-  const { name, slug, about, site, steps, guide, photos } = sponsor;
+  const { name, slug, tone, about, site, steps, guide, photos } = sponsor;
   return (
     <article className="sponsor-page" data-sponsor={slug}>
       <BackKey href={ROUTES.sponsors} data-sponsor-back />
@@ -51,7 +51,7 @@ function SponsorPage({ sponsor }: { sponsor: Sponsor }) {
       )}
       <div className="key-row">
         {site && (
-          <Key href={site} target="_blank" rel="noopener" tone="ink">
+          <Key href={site} target="_blank" rel="noopener" tone={tone === "ink" ? "white" : "ink"}>
             Visit site
           </Key>
         )}
