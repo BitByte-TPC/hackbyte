@@ -1,0 +1,114 @@
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: 50%;
+  z-index: 40;
+  padding: 12px 18px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.skip-link:focus {
+  top: 24px;
+}
+
+.label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  padding: 7px 13px 9px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toast {
+  position: fixed;
+  bottom: var(--margin);
+  left: 50%;
+  z-index: 5;
+  font: 400 var(--display-3) / 0.72 var(--font-display);
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.label.on,
+.toast.on {
+  opacity: 1;
+}
+
+[data-section="sponsors"] .toast {
+  right: var(--margin);
+  left: auto;
+  translate: 0;
+}
+
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Stands where the button of the greeting will be. */
+.progress {
+  position: fixed;
+  bottom: calc(clamp(48px, 8vh, 96px) + 23px);
+  left: 50%;
+  z-index: 7;
+  width: 160px;
+  height: 8px;
+  background: #1a1b20;
+  translate: -50% 0;
+}
+
+.progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--mint);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+
+body.ready .progress {
+  display: none;
+}
+
+.fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  gap: 24px;
+  align-content: center;
+  padding: var(--margin);
+  background: #000;
+}
+
+.fallback p {
+  max-width: 36em;
+}
+
+body.failed .fallback {
+  display: grid;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  [data-section="sponsors"] .toast {
+    top: 104px;
+    right: auto;
+    bottom: auto;
+    left: var(--margin);
+  }
+}

@@ -1,0 +1,125 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--margin) * 0.82) var(--margin) 0;
+  color: var(--foreground);
+  pointer-events: none;
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+body[data-section="boot"] .header {
+  visibility: hidden;
+}
+
+.logo img {
+  display: block;
+  width: clamp(128px, 12vw, 176px);
+  height: auto;
+}
+
+.header-tools {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.play-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+/* A pixel triangle that turns into two bars. */
+.play-button i {
+  width: 18px;
+  height: 22px;
+  background: currentColor;
+  clip-path: polygon(
+    0 0,
+    33% 0,
+    33% 18%,
+    66% 18%,
+    66% 36%,
+    100% 36%,
+    100% 64%,
+    66% 64%,
+    66% 82%,
+    33% 82%,
+    33% 100%,
+    0 100%
+  );
+}
+
+.play-button[aria-pressed="true"] i {
+  clip-path: polygon(0 0, 36% 0, 36% 100%, 64% 100%, 64% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* The team fits on one screen, so there is nothing to scroll. */
+body[data-page="crew"] .play-button {
+  display: none;
+}
+
+/* Four dots that turn into a small equaliser. */
+.sound-button {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 44px;
+  padding: 0 10px;
+}
+
+.sound-button i {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+}
+
+.sound-button[aria-pressed="true"] i {
+  height: 20px;
+  transform: scaleY(0.3);
+  animation: equaliser 0.8s infinite steps(5) alternate;
+}
+
+.sound-button[aria-pressed="true"] i:nth-child(2) {
+  animation-delay: -0.5s;
+}
+
+.sound-button[aria-pressed="true"] i:nth-child(3) {
+  animation-delay: -0.2s;
+}
+
+.sound-button[aria-pressed="true"] i:nth-child(4) {
+  animation-delay: -0.7s;
+}
+
+@keyframes equaliser {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .header-tools {
+    gap: 2px;
+  }
+
+  /* The list scrolls below the header here, not next to it. */
+  body[data-page="schedule"] .header {
+    padding-bottom: 14px;
+    background: #050607;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-button[aria-pressed="true"] i {
+    animation: none;
+  }
+}

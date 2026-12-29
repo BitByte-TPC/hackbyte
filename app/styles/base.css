@@ -1,0 +1,213 @@
+/* Breakpoints, the same in every file:
+   portrait          (max-width: 760px), (max-aspect-ratio: 1/1)
+   wide              (min-width: 1700px)
+   short landscape   (max-height: 520px) and (min-aspect-ratio: 1/1) */
+
+:root {
+  --ink: #0b0b10;
+  --mint: #5eea85;
+  --white: #fcfcfc;
+  --foreground: var(--white);
+  --margin: clamp(28px, 4.6vw, 76px);
+  /* Jersey 10 is a pixel font. In steps of 18.667px, one pixel of a glyph is one whole pixel. */
+  --display-2: 37.333px;
+  --display-3: 56px;
+  --display-4: 74.667px;
+  --display-6: 112px;
+  --spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1
+  );
+}
+
+@media (max-width: 1100px) {
+  :root {
+    --display-6: 93.333px;
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  :root {
+    --margin: 24px;
+    --display-6: 74.667px;
+    --display-4: 56px;
+    --display-3: 37.333px;
+  }
+}
+
+@media (min-width: 1700px) {
+  :root {
+    --display-6: 130.667px;
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  :root {
+    --margin: 26px;
+    --display-6: 56px;
+    --display-2: 28px;
+    --display-3: 28px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: #000;
+  color: var(--foreground);
+  scrollbar-width: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.lenis {
+  height: auto;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--foreground);
+  font:
+    500 18px/1.5 var(--font-text),
+    system-ui,
+    sans-serif;
+}
+
+h1,
+h2 {
+  font:
+    400 var(--display-6) / 0.72 var(--font-display),
+    monospace;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+b {
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+[data-tone="light"],
+[data-tone="mint"] {
+  --foreground: var(--ink);
+}
+
+[data-tone="dark"] {
+  --foreground: var(--white);
+}
+
+:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 6px;
+}
+
+[data-tone="light"] :focus-visible,
+[data-tone="mint"] :focus-visible {
+  outline-color: var(--ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+button.visually-hidden:focus-visible {
+  bottom: 60px;
+  left: 50%;
+  width: auto;
+  height: auto;
+  padding: 12px 18px;
+  clip-path: none;
+  background: var(--ink);
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+body.hot,
+body.hot .stage {
+  cursor: pointer;
+}
+
+/* One screen each. experience/core/hud.ts moves them along with their scenes. */
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  padding: var(--margin);
+  color: var(--foreground);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.panel.on {
+  visibility: visible;
+}
+
+/* The 3D behind the text takes the pointer wherever there is no text. */
+.panel > *,
+.panel li > * {
+  pointer-events: auto;
+}
+
+/* Text on its way out dissolves below the header instead of running under the logo. */
+.panel.leaving {
+  --edge: calc(var(--gone) + var(--margin) * 0.82 + 50px);
+  mask-image: linear-gradient(transparent var(--edge), #000 calc(var(--edge) + 44px));
+}

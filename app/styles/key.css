@@ -1,0 +1,167 @@
+/* The button: a flat label at rest, an isometric keycap on hover, pressed down on click. */
+.key {
+  --face: var(--mint);
+  --side: #1e8a45;
+  --text: var(--ink);
+  --text-size: var(--display-2);
+  --key-padding: 13px 26px 15px;
+  /* How far apart the layers are, in pixels. */
+  --lift: 0px;
+  position: relative;
+  display: inline-block;
+  color: var(--text);
+  font: 400 var(--text-size) / 0.72 var(--font-display);
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  perspective: 900px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key-small {
+  --text-size: 28px;
+  --key-padding: 10px 18px 12px;
+}
+
+.key-large {
+  --text-size: var(--display-4);
+  --key-padding: 22px 46px 28px;
+}
+
+.key-white {
+  --face: var(--white);
+  --side: #8d939e;
+}
+
+.key-ink,
+.header[data-tone="light"] .key-white {
+  --face: var(--ink);
+  --side: #4a4d57;
+  --text: var(--white);
+}
+
+.key-body {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+}
+
+.key-body,
+.key-layer,
+.key-top,
+.key-shadow {
+  transition: transform 0.55s var(--spring);
+}
+
+.key-layer,
+.key-top {
+  --notch: 5px;
+  clip-path: polygon(
+    var(--notch) 0,
+    calc(100% - var(--notch)) 0,
+    calc(100% - var(--notch)) var(--notch),
+    100% var(--notch),
+    100% calc(100% - var(--notch)),
+    calc(100% - var(--notch)) calc(100% - var(--notch)),
+    calc(100% - var(--notch)) 100%,
+    var(--notch) 100%,
+    var(--notch) calc(100% - var(--notch)),
+    0 calc(100% - var(--notch)),
+    0 var(--notch),
+    var(--notch) var(--notch)
+  );
+}
+
+.key-layer {
+  position: absolute;
+  inset: 0;
+  background: var(--side);
+  transform: translateZ(calc(var(--layer) * var(--lift)));
+}
+
+.key-top {
+  position: relative;
+  display: block;
+  padding: var(--key-padding);
+  background: var(--face);
+  transform: translateZ(calc(var(--layers) * var(--lift)));
+}
+
+.key-shadow {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  filter: blur(9px);
+  opacity: 0;
+  transform: translateZ(-1px);
+  transition:
+    opacity 0.3s,
+    transform 0.55s var(--spring);
+}
+
+.key:focus-visible {
+  --lift: 2px;
+}
+
+.key:focus-visible .key-body {
+  transform: rotateX(48deg) rotateZ(-24deg) scale(1.06);
+}
+
+@media (hover: hover) {
+  .key:hover {
+    --lift: 2px;
+  }
+
+  .key:hover .key-body {
+    transform: rotateX(48deg) rotateZ(-24deg) scale(1.06);
+  }
+
+  .key:hover .key-shadow {
+    opacity: 0.5;
+    transform: translate3d(-14px, 20px, -2px);
+  }
+}
+
+.key:active {
+  --lift: 0.6px;
+}
+
+.key:active :is(.key-body, .key-layer, .key-top) {
+  transition-duration: 0.08s;
+}
+
+.key-row {
+  display: flex;
+  gap: 18px;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .key-large {
+    --text-size: var(--display-3);
+    --key-padding: 16px 30px 20px;
+  }
+
+  .key-row {
+    gap: 14px;
+  }
+}
+
+@media (min-width: 1700px) {
+  .key-medium {
+    --text-size: 46.667px;
+    --key-padding: 16px 32px 19px;
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .key-large {
+    --text-size: 37.333px;
+    --key-padding: 13px 26px 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key :is(.key-body, .key-layer, .key-top) {
+    transition-duration: 0.01s;
+  }
+}

@@ -1,0 +1,445 @@
+.panel p {
+  font-size: 20px;
+}
+
+/* Greeting */
+
+.boot {
+  display: grid;
+  gap: 40px;
+  align-content: end;
+  justify-items: center;
+  padding-bottom: clamp(48px, 8vh, 96px);
+}
+
+.boot p {
+  color: #cfd4dc;
+}
+
+body:not(.ready) .boot .key,
+body.powered .boot {
+  visibility: hidden;
+}
+
+/* Hero */
+
+.hero {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.hero > * {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+.hero.away > * {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero p {
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.4;
+}
+
+body.autoplay .hero [data-play] {
+  visibility: hidden;
+}
+
+/* Last year */
+
+.swarm {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+
+.swarm [data-stat] {
+  grid-area: 1 / 1;
+  font: 400 var(--display-6) / 0.72 var(--font-display);
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0;
+}
+
+.swarm [data-stat].on {
+  opacity: 1;
+}
+
+/* 36 hours */
+
+.hours {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  padding-top: clamp(150px, 21vh, 210px);
+}
+
+.stop {
+  max-width: 760px;
+}
+
+.stop time {
+  color: #b9c0cb;
+  font:
+    16px/1 var(--font-mono),
+    monospace;
+}
+
+.stop h3 {
+  margin: 22px 0 26px -4px;
+  font: 400 var(--display-6) / 0.7 var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.stop p {
+  color: #d6dae1;
+}
+
+.hours .key {
+  position: absolute;
+  bottom: var(--margin);
+  left: var(--margin);
+}
+
+/* Prizes */
+
+.prizes {
+  display: grid;
+  align-content: center;
+}
+
+.prize-intro {
+  max-width: 560px;
+}
+
+.prizes.has-won .prize-intro {
+  visibility: hidden;
+}
+
+.prize-intro p {
+  margin: 26px 0 34px;
+}
+
+.prizes svg {
+  width: auto;
+  height: 0.54em;
+  margin-right: 0.08em;
+}
+
+.prizes details {
+  margin-top: 38px;
+}
+
+.prizes summary {
+  width: max-content;
+  padding: 10px 0;
+  font-weight: 600;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.prizes summary::-webkit-details-marker {
+  display: none;
+}
+
+.prizes ul {
+  columns: 2;
+  column-gap: 28px;
+  margin-top: 6px;
+}
+
+.prizes li button {
+  display: block;
+  padding: 7px 0;
+  color: #ffd9cd;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.prizes li button:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.won {
+  position: absolute;
+  bottom: var(--margin);
+  left: var(--margin);
+  max-width: 480px;
+}
+
+.won h3 {
+  margin-left: -4px;
+  font: 400 var(--display-6) / 0.72 var(--font-display);
+  text-transform: uppercase;
+}
+
+.won p {
+  margin: 20px 0 28px;
+}
+
+/* Sponsors */
+
+.sponsors {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+}
+
+.sponsors h2 {
+  max-width: 420px;
+  margin-left: -4px;
+}
+
+.sponsors p {
+  max-width: 320px;
+  margin: 34px 0;
+}
+
+/* Ask */
+
+.ask {
+  display: grid;
+  align-content: center;
+}
+
+.ask h2 {
+  max-width: 420px;
+  margin-left: -4px;
+}
+
+.questions {
+  max-width: 340px;
+  margin-top: 34px;
+}
+
+.questions button {
+  display: block;
+  padding: 8px 0;
+  color: #aeb5c0;
+  font-size: 19px;
+  text-align: left;
+  transition: color 0.15s;
+}
+
+.questions button:hover {
+  color: var(--white);
+}
+
+.questions button[aria-pressed="true"] {
+  color: var(--mint);
+}
+
+.answer {
+  position: absolute;
+  right: var(--margin);
+  bottom: var(--margin);
+  max-width: 460px;
+  text-align: right;
+}
+
+.answer b {
+  display: block;
+  min-height: 80px;
+  color: var(--mint);
+  font: 400 var(--display-6) / 0.72 var(--font-display);
+}
+
+.answer p {
+  min-height: 60px;
+  margin-top: 12px;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .hero {
+    flex-direction: column;
+    gap: 24px;
+    align-items: start;
+    justify-content: end;
+    padding-bottom: 40px;
+  }
+
+  .swarm {
+    padding-bottom: 56px;
+  }
+
+  .hours {
+    align-content: end;
+    padding: 0 var(--margin) 108px;
+  }
+
+  .stop h3 {
+    margin: 14px 0 14px -2px;
+    font-size: var(--display-4);
+  }
+
+  .hours .key {
+    bottom: 36px;
+  }
+
+  .prizes,
+  .sponsors {
+    align-content: end;
+    padding-bottom: 44px;
+  }
+
+  .prize-intro p,
+  .sponsors p {
+    margin: 16px 0 20px;
+    font-size: 18px;
+  }
+
+  .prize-intro h2,
+  .sponsors h2 {
+    font-size: var(--display-4);
+  }
+
+  .prizes details {
+    display: none;
+  }
+
+  .won {
+    right: var(--margin);
+  }
+
+  .sponsors h2 {
+    max-width: 300px;
+  }
+
+  .ask {
+    align-content: end;
+    padding-bottom: 36px;
+  }
+
+  .ask h2 {
+    position: absolute;
+    top: 104px;
+    left: 22px;
+    font-size: calc(var(--display-6) * 0.8333);
+  }
+
+  /* One row that scrolls sideways, edge to edge. */
+  .questions {
+    display: flex;
+    gap: 8px 20px;
+    max-width: none;
+    margin: 0 calc(var(--margin) * -1);
+    padding: 0 var(--margin) 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .questions button {
+    padding: 12px 0;
+    white-space: nowrap;
+  }
+
+  .answer {
+    position: static;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+
+  .answer b {
+    min-height: 54px;
+  }
+
+  .answer p {
+    min-height: 54px;
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1700px) {
+  .panel:not(.boot) p,
+  .questions button {
+    font-size: 24px;
+  }
+
+  .sponsors h2 {
+    max-width: 520px;
+  }
+
+  .prize-intro,
+  .won {
+    max-width: 560px;
+  }
+
+  .questions {
+    max-width: 420px;
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .panel p {
+    font-size: 15px;
+  }
+
+  .boot {
+    gap: 14px;
+    padding-bottom: 20px;
+  }
+
+  .boot p,
+  .prizes details,
+  .ask h2 {
+    display: none;
+  }
+
+  .hours {
+    padding-top: 78px;
+  }
+
+  .stop h3 {
+    margin: 10px 0;
+  }
+
+  .prizes,
+  .sponsors {
+    padding-top: 64px;
+  }
+
+  .prize-intro p,
+  .sponsors p {
+    margin: 12px 0 14px;
+  }
+
+  .won p {
+    margin: 8px 0 12px;
+  }
+
+  .sponsors h2 {
+    max-width: 260px;
+  }
+
+  .ask {
+    padding-top: 62px;
+  }
+
+  .questions {
+    margin: 0;
+  }
+
+  .questions button {
+    padding: 3px 0;
+    font-size: 14px;
+  }
+
+  .answer b {
+    min-height: 40px;
+  }
+
+  .answer p {
+    min-height: 24px;
+    margin-top: 4px;
+  }
+}

@@ -1,0 +1,176 @@
+/* Schedule: the only page with a normal document flow. The LED wall is on its left. */
+
+.schedule-page {
+  position: relative;
+  z-index: 2;
+  display: none;
+  padding: 0 var(--margin) 0 47vw;
+}
+
+body[data-page="schedule"] .schedule-page {
+  display: block;
+}
+
+body[data-section="menu"] .schedule-page {
+  visibility: hidden;
+}
+
+/* Dims the scene a little so the list stays readable. */
+body[data-section="schedule"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgb(3 4 5 / 0.28);
+  pointer-events: none;
+}
+
+.day {
+  max-width: 560px;
+  min-height: 100vh;
+  padding: 20vh 0 14vh;
+}
+
+.day h2 {
+  margin: 0 0 44px -4px;
+}
+
+.day li {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 2px 20px;
+  padding: 13px 0;
+}
+
+.day time {
+  color: #a9b1bc;
+  font:
+    15px/1.75 var(--font-mono),
+    monospace;
+}
+
+.day b {
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.day li > span {
+  grid-column: 2;
+  color: #a9b1bc;
+  font-size: 16px;
+}
+
+.day [data-highlight="start"] b {
+  color: var(--mint);
+}
+
+.day [data-highlight="deadline"] b {
+  color: #ff6a3d;
+}
+
+/* Team */
+
+.crew h1 {
+  position: absolute;
+  top: calc(var(--margin) * 0.82 + 84px);
+  left: var(--margin);
+  font-size: var(--display-4);
+}
+
+.crew-tabs {
+  position: absolute;
+  inset: auto 0 calc(var(--margin) * 0.9);
+  display: flex;
+  gap: 34px;
+  justify-content: center;
+}
+
+.crew-tabs button {
+  padding: 12px 0 16px;
+  border-bottom: 4px solid transparent;
+  font: 400 var(--display-2) / 0.72 var(--font-display);
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.crew-tabs button:hover {
+  opacity: 1;
+}
+
+.crew-tabs button[aria-pressed="true"] {
+  border-color: currentColor;
+  opacity: 1;
+}
+
+/* Photos */
+
+.photos h1 {
+  position: absolute;
+  bottom: var(--margin);
+  left: var(--margin);
+}
+
+.photos .key {
+  position: absolute;
+  right: var(--margin);
+  bottom: var(--margin);
+  visibility: hidden;
+}
+
+.photos.end .key {
+  visibility: visible;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .schedule-page {
+    padding-left: var(--margin);
+  }
+
+  .day {
+    padding-top: 14vh;
+  }
+
+  .day:first-child {
+    padding-top: 38vh;
+  }
+
+  .day li {
+    grid-template-columns: 1fr;
+  }
+
+  .day li > span {
+    grid-column: 1;
+  }
+
+  .crew h1 {
+    top: 104px;
+    font-size: var(--display-6);
+  }
+
+  .crew-tabs {
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 0 20px;
+  }
+
+  .crew-tabs button {
+    font-size: 28px;
+  }
+
+  .photos h1 {
+    bottom: 104px;
+  }
+
+  .photos .key {
+    right: auto;
+    bottom: 36px;
+    left: var(--margin);
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .crew h1 {
+    top: 70px;
+    font-size: 37.333px;
+  }
+}
