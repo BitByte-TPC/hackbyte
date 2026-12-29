@@ -1,85 +1,73 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Kanit, Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Figtree, Geist_Mono, Jersey_10 } from "next/font/google";
+import type { ReactNode } from "react";
+import { Chapters } from "@/components/Chapters";
+import { Experience } from "@/components/Experience";
+import { Fallback } from "@/components/Fallback";
+import { Header } from "@/components/Header";
+import { Crew, Menu, Photos, Schedule } from "@/components/Pages";
+import { ROUTES, SITE } from "@/content/site";
 import "./globals.css";
-import GlassNavBar from "@/components/navbar";
-import { Footer } from "@/components/footer";
-import { ViewTransitions } from 'next-view-transitions'
-import SmoothScroll from "@/components/SmoothScroll";
-import ScrollToTop from "@/components/ScrollToTop";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const kanit = Kanit({
-  weight: ["400", "700", "800"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  variable: "--font-kanit",
-});
+const display = Jersey_10({ weight: "400", subsets: ["latin"], variable: "--font-display" });
+// The brand font is PP Pangram Sans, which needs a paid licence. Swap it in here once there is one.
+const text = Figtree({ subsets: ["latin"], variable: "--font-text" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", preload: false });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hackbyte.in'),
-  title: {
-    default: "HackByte 5.0 | IIITDMJ Hackathon",
-    template: "%s | HackByte 5.0"
-  },
-  description: "HackByte is IIITDMJ's student-run hackathon. Join us for 3 days of coding, innovation, and fun. April 2-4, 2027.",
-  icons: {
-    icon: '/favicon.ico',
-    },
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.title, template: `%s | ${SITE.name}` },
+  description: SITE.description,
   keywords: ["Hackathon", "IIITDMJ", "Coding", "HackByte", "Jabalpur", "Tech Event"],
   openGraph: {
-    title: "HackByte 5.0 | IIITDMJ Hackathon",
-    description: "Join us for 3 days of coding, innovation, and fun at IIITDM Jabalpur.",
-    url: 'https://hackbyte.in',
-    siteName: 'HackByte',
-    images: [
-      {
-        url: '/hackbyte_home_page.png',
-        width: 1200,
-        height: 630,
-      },
-    ],
-    locale: 'en_US',
-    type: 'website',
+    title: SITE.title,
+    description: SITE.description,
+    url: SITE.url,
+    siteName: "HackByte",
+    locale: "en_US",
+    type: "website",
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#000000", viewportFit: "cover" };
+
+/**
+ * All panels are part of every page, because the 3D moves between pages without loading a new one.
+ * See experience/navigation.ts.
+ */
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <ViewTransitions>
-      <html lang="en">
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} ${kanit.variable} ${poppins.className} antialiased overflow-x-hidden bg-black`}
-        >
-          <SmoothScroll>
-            <ScrollToTop />
-            <GlassNavBar />
-            {children}
-            <Footer />
-          </SmoothScroll>
-        </body>
-      </html>
-    </ViewTransitions>
+    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`}>
+      <head>
+        <link rel="preload" href="/models/ghost.glb" as="fetch" crossOrigin="anonymous" />
+      </head>
+      <body data-page="home" data-section="boot" data-tone="dark">
+        <Experience />
+        <a className="skip-link" href={ROUTES.ask}>
+          Skip to questions
+        </a>
+        <Header />
+        <main>
+          {children}
+          <Chapters />
+          <Schedule />
+          <Crew />
+          <Photos />
+        </main>
+        <Menu />
+        <div id="label" className="label" aria-hidden="true" />
+        <div id="toast" className="toast" role="status" />
+        <div id="flash" className="flash" aria-hidden="true" />
+        <div id="progress" className="progress" role="status">
+          <span className="visually-hidden">Loading</span>
+        </div>
+        <div id="track" aria-hidden="true" />
+        <Fallback />
+        <noscript>
+          <style>{".fallback { display: grid !important; }"}</style>
+        </noscript>
+      </body>
+    </html>
   );
 }
