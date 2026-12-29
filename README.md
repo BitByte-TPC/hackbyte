@@ -28,7 +28,7 @@ npm run dev
 Almost everything people read or click is in [`content/site.ts`](content/site.ts): dates, schedule, prizes, questions, team, links. The page and the 3D both read from it.
 
 - **A new photo**: add `public/photos/20.webp`, raise `PHOTO_COUNT` and run `npm run build-previews`.
-- **A person with a name badge**: change the name in `CREW` and the links in [`content/people.ts`](content/people.ts), then set the photo by its number in the list: `npm run set-photo -- mentors 3 photo.jpg`. When a picture gets a new row, raise `rows` in `PHOTO_SHEETS`.
+- **A person with a name badge**: change the name in `CREW`, and the links and job title in [`content/people.ts`](content/people.ts), then set the photo by its number in the list: `npm run set-photo -- mentors 3 photo.jpg`. When a picture gets a new row, raise `rows` in `PHOTO_SHEETS`.
 - **A sponsor**: [`content/sponsors.ts`](content/sponsors.ts) holds the sticker and the page. Their prize comes from `PRIZES`. Photos go in `public/sponsor-photos/<slug>/`, with the file names in `photos`.
 - **A new prize**: add it to `PRIZES`. Its `pin` is one of the names in `experience/kit/badges.ts`.
 - **A short link** such as `/prospectus`: `next.config.ts`.

@@ -1,6 +1,5 @@
 /** The text of the menu, and of the pages next to the home page. */
-import { hasBadges } from "@/content/people";
-import { CHANNELS, CONTACT_KEYS, CREW, CREW_GROUPS, LINKS, SCHEDULE } from "@/content/site";
+import { CHANNELS, CONTACT_KEYS, CREW_GROUPS, LINKS, SCHEDULE } from "@/content/site";
 import { Key } from "./Key";
 import { Panel } from "./Panel";
 import { BadgeButtons } from "./Person";
@@ -31,42 +30,28 @@ export function Schedule() {
   );
 }
 
-const CREW_TABS = [
-  { label: "Everyone", group: "", index: -1 },
-  ...CREW_GROUPS.map((group, index) => ({ label: group, group, index })),
-];
-
 export function Crew() {
   return (
-    <Panel section="crew" id="crew" tone="mint">
+    <Panel section="crew" id="crew">
       <h1>The team</h1>
       <div className="crew-tabs" role="group" aria-label="Show">
-        {CREW_TABS.map(({ label, group, index }) => (
+        {CREW_GROUPS.map((group, i) => (
           <button
-            key={label}
+            key={group}
             type="button"
             data-action="crew-group"
             data-crew-group={group}
-            data-value={index}
-            aria-pressed={group === ""}
+            data-value={i}
+            aria-pressed={i === 0}
           >
-            {label}
+            {group}
           </button>
         ))}
       </div>
-      {/* On screen each name belongs to a ghost or a badge. This is the reader version. */}
       {CREW_GROUPS.map((group) => (
         <section key={group}>
           <h2 className="visually-hidden">{group}</h2>
-          {hasBadges(group) ? (
-            <BadgeButtons group={group} />
-          ) : (
-            <ul className="visually-hidden">
-              {CREW[group].map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
-          )}
+          <BadgeButtons group={group} />
         </section>
       ))}
     </Panel>

@@ -231,7 +231,6 @@ export function createLid(host: Host) {
     scene,
     camera,
     arrival: anchor,
-    departure: anchor,
 
     /** Peels a sticker off and opens the page of that sponsor. */
     open(index: number) {

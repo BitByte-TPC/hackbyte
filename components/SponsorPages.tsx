@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { PRIZES, ROUTES } from "@/content/site";
 import { SPONSORS, type Sponsor } from "@/content/sponsors";
+import { BackKey } from "./BackKey";
 import { Key } from "./Key";
 import { RupeeSign } from "./RupeeSign";
 
@@ -25,6 +26,7 @@ function SponsorPage({ sponsor }: { sponsor: Sponsor }) {
   const { name, slug, about, site, steps, guide, photos } = sponsor;
   return (
     <article className="sponsor-page" data-sponsor={slug}>
+      <BackKey href={ROUTES.sponsors} />
       <h1 className="visually-hidden">{name}</h1>
       <p className="sponsor-about">{about}</p>
       <Prize sponsor={sponsor} />
@@ -54,13 +56,10 @@ function SponsorPage({ sponsor }: { sponsor: Sponsor }) {
           </Key>
         )}
         {guide && (
-          <Key href={guide} target="_blank" rel="noopener" tone="mint">
+          <Key href={guide} target="_blank" rel="noopener" tone="white">
             Read the guide
           </Key>
         )}
-        <Key href={ROUTES.sponsors} tone="white">
-          Back
-        </Key>
       </div>
     </article>
   );

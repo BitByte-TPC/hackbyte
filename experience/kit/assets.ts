@@ -8,11 +8,6 @@ import { renderer } from "../core/renderer";
 
 interface Assets {
   ghost: GLTF;
-  /**
-   * A light, unrigged ghost for the team photo. Clone the whole mesh: the compressed vertices only
-   * make sense together with its scale.
-   */
-  crowdGhost: THREE.Mesh;
 }
 
 export const assets = {} as Assets;
@@ -80,23 +75,9 @@ async function downloadGhost(onProgress: (share: number) => void) {
   return new Response(unzipped).arrayBuffer();
 }
 
-function findMesh(gltf: GLTF, name: string) {
-  const mesh = gltf.scene.getObjectByName(name);
-  if (!(mesh instanceof THREE.Mesh)) {
-    throw new Error(`Model has no mesh called "${name}"`);
-  }
-  return mesh;
-}
-
 export async function loadAssets(onProgress: (share: number) => void) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const parse = (data: ArrayBuffer) => loader.parseAsync(data, "");
-  const [ghost, crowd] = await Promise.all([
-    downloadGhost(onProgress).then(parse),
-    download("/models/crowd.glb", "model")
-      .then((file) => file.arrayBuffer())
-      .then(parse),
-    loadDisplayFont(),
-  ]);
-  Object.assign(assets, { ghost, crowdGhost: findMesh(crowd, "mid") });
+  const [ghost] = await Promise.all([downloadGhost(onProgress).then(parse), loadDisplayFont()]);
+  Object.assign(assets, { ghost });
 }

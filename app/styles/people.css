@@ -11,7 +11,12 @@
 }
 
 .person h2 {
-  margin: 0 0 34px -4px;
+  margin: 64px 0 0 -4px;
+}
+
+.person p {
+  margin: 26px 0 38px;
+  font-size: 22px;
 }
 
 .person .key-row {
@@ -59,11 +64,32 @@ body[data-section="menu"] .person {
   }
 
   .person h2 {
-    margin-bottom: 22px;
+    margin-top: 28px;
     font-size: var(--display-4);
+  }
+
+  .person p {
+    margin: 16px 0 24px;
+    font-size: 18px;
   }
 
   .motion-button {
     bottom: 12px;
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .person {
+    top: 78px;
+    translate: 0;
+  }
+
+  .person h2 {
+    margin-top: 24px;
+  }
+
+  .person p {
+    margin: 12px 0 18px;
+    font-size: 16px;
   }
 }

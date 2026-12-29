@@ -389,7 +389,7 @@ body.autoplay .hero [data-play] {
 }
 
 @media (min-width: 1700px) {
-  .panel:not(.boot) p,
+  .panel:not(.boot, .swarm) p,
   .questions button {
     font-size: 24px;
   }

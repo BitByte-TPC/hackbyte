@@ -79,13 +79,11 @@ function preloadFirstFiles() {
   if (isGreeting && isMuted) {
     return;
   }
-  const files = isGreeting ? ["/sfx/tube-1.mp3"] : ["/models/ghost.glb.gz", "/models/crowd.glb"];
-  for (const href of files) {
-    const link = document.createElement("link");
-    Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href });
-    link.fetchPriority = isGreeting ? "low" : "auto";
-    document.head.append(link);
-  }
+  const href = isGreeting ? "/sfx/tube-1.mp3" : "/models/ghost.glb.gz";
+  const link = document.createElement("link");
+  Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href });
+  link.fetchPriority = isGreeting ? "low" : "auto";
+  document.head.append(link);
 }
 
 export function EarlyScript() {

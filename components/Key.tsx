@@ -5,6 +5,7 @@ const LAYERS = { small: 9, medium: 13, large: 18 };
 
 interface KeyStyle {
   size?: keyof typeof LAYERS;
+  /** Mint is for signing up, and for turning the monitor on. */
   tone?: "mint" | "white" | "ink";
 }
 

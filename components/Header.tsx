@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ROUTES, SITE } from "@/content/site";
 import { Key } from "./Key";
+import { SignUpKey } from "./SignUpKey";
 
 export function Header() {
   return (
@@ -32,9 +33,11 @@ export function Header() {
           <i />
           <i />
         </button>
-        <Key id="menu-button" size="small" tone="white" data-action="menu" aria-expanded="false">
+        <Key id="menu-button" size="small" tone="ink" data-action="menu" aria-expanded="false">
+          <i className="menu-icon" />
           <span id="menu-label">Menu</span>
         </Key>
+        <SignUpKey size="small" />
       </div>
     </header>
   );

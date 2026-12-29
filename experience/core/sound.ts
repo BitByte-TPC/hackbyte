@@ -85,7 +85,6 @@ const MOODS: Partial<Record<MusicScene, Mood>> = {
   sponsor: { ...OPEN_AIR, lowpass: 9000, highpass: 240, level: 0.9 },
   ouija: { ...OPEN_AIR, lowpass: 520, level: 1.1, speed: 0.92 },
   menu: { ...OPEN_AIR, lowpass: 3000, highpass: 480, level: 0.75 },
-  crew: { ...OPEN_AIR, level: 0.8 },
   photos: { ...OPEN_AIR, level: 0.8 },
   // As if it came out of the handset.
   phone: { ...OPEN_AIR, lowpass: 3400, highpass: 420, level: 0.9 },

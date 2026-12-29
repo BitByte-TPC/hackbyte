@@ -33,3 +33,30 @@ export function drawCentredLines(
     context.fillText(line, x, y - blockHeight / 2 + capHeight + i * lineHeight),
   );
 }
+
+/** Two lines that are as even as possible, so the letters can be large. */
+export function splitEvenly(name: string) {
+  const words = name.toUpperCase().split(" ");
+  const splits = words
+    .slice(1)
+    .map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]);
+  const longest = (lines: string[]) => Math.max(...lines.map((line) => line.length));
+  return splits.sort((a, b) => longest(a) - longest(b))[0] ?? words;
+}
+
+/** The largest scale, in half steps, at which every line fits. */
+export function fitScale(
+  context: CanvasRenderingContext2D,
+  lines: string[],
+  { width, from, to = 2 }: { width: number; from: number; to?: number },
+) {
+  let scale = from;
+  const isTooWide = () => {
+    context.font = displayFont(scale);
+    return lines.some((line) => context.measureText(line).width > width);
+  };
+  while (scale > to && isTooWide()) {
+    scale -= 0.5;
+  }
+  return scale;
+}

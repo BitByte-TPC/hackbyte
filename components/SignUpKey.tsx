@@ -2,7 +2,7 @@ import { LINKS } from "@/content/site";
 import { Key } from "./Key";
 
 interface SignUpKeyProps {
-  size?: "medium" | "large";
+  size?: "small" | "medium" | "large";
   children?: string;
 }
 

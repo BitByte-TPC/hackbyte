@@ -70,11 +70,16 @@ body[data-section="schedule"]::before {
 
 /* Team */
 
+/* Only while the 3D loads. After that the tabs say enough, and the straps would run through it. */
 .crew h1 {
   position: absolute;
   top: calc(var(--margin) * 0.82 + 84px);
   left: var(--margin);
   font-size: var(--display-4);
+}
+
+body.ready .crew h1 {
+  clip-path: inset(50%);
 }
 
 .crew-tabs {
@@ -167,13 +172,12 @@ body[data-section="schedule"]::before {
   }
 
   .crew-tabs {
-    flex-wrap: wrap;
-    gap: 18px;
-    padding: 0 20px;
+    gap: clamp(14px, 5vw, 24px);
   }
 
   .crew-tabs button {
-    font-size: 28px;
+    padding: 16px 0 14px;
+    font-size: 18.667px;
   }
 
   .contact {

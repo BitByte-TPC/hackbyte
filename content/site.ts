@@ -264,7 +264,7 @@ export const QUESTIONS: Question[] = [
   { question: "Can friends join later?", answer: "YES", detail: "They sign up too." },
 ];
 
-export const CREW_GROUPS = ["Organisers", "Speakers", "Mentors", "Family"] as const;
+export const CREW_GROUPS = ["Organisers", "Speakers", "Mentors", "Alumni"] as const;
 export type CrewGroup = (typeof CREW_GROUPS)[number];
 
 export const CREW: Record<CrewGroup, string[]> = {
@@ -308,7 +308,8 @@ export const CREW: Record<CrewGroup, string[]> = {
     "Nikhil Mankani",
     "Aishwarya Nathani",
   ],
-  Family: [
+  /** They organised HackByte before. */
+  Alumni: [
     "Eshaan Modi",
     "Aditya Kumar Gupta",
     "Rishi Godre",

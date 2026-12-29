@@ -35,7 +35,6 @@ const LATER_SCENES: SceneId[] = [
   "ouija",
   "out",
   "menu",
-  "crew",
   "phone",
 ];
 

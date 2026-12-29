@@ -26,7 +26,7 @@ body[data-section="boot"] .header {
 
 .header-tools {
   display: flex;
-  gap: 18px;
+  gap: 14px;
   align-items: center;
 }
 
@@ -106,15 +106,154 @@ body:is([data-page="crew"], [data-page="contact"]) .play-button {
   }
 }
 
+/* The menu comes second: a key in the colour of the background, so it is quiet but always readable. */
+.header:is([data-tone="light"], [data-tone="mint"]) .key-ink {
+  --face: var(--white);
+  --side: #8d939e;
+  --text: var(--ink);
+}
+
+/* Signing up is one click away on every screen. It is ink where mint would not stand out. */
+.header:is([data-tone="mint"], body[data-page="sponsor"] [data-tone="light"]) .key-mint {
+  --face: var(--ink);
+  --side: #4a4d57;
+  --text: var(--white);
+}
+
+/* Here the page has a large one of its own, so this one steps back. */
+body:is([data-section="hero"], [data-section="photos"]:has(.photos.end)) .header .key-mint {
+  --face: var(--white);
+  --side: #8d939e;
+}
+
+body[data-section="out"]:has(.is-free) .header .key-mint {
+  --face: var(--ink);
+  --side: #4a4d57;
+  --text: var(--white);
+}
+
+/* Three lines that turn into a cross. Only where the word does not fit. */
+.menu-icon {
+  display: none;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 20%,
+    0 20%,
+    0 40%,
+    100% 40%,
+    100% 60%,
+    0 60%,
+    0 80%,
+    100% 80%,
+    100% 100%,
+    0 100%
+  );
+}
+
+[aria-expanded="true"] .menu-icon {
+  clip-path: polygon(
+    0 0,
+    20% 0,
+    20% 20%,
+    40% 20%,
+    40% 40%,
+    60% 40%,
+    60% 20%,
+    80% 20%,
+    80% 0,
+    100% 0,
+    100% 20%,
+    80% 20%,
+    80% 40%,
+    60% 40%,
+    60% 60%,
+    80% 60%,
+    80% 80%,
+    100% 80%,
+    100% 100%,
+    80% 100%,
+    80% 80%,
+    60% 80%,
+    60% 60%,
+    40% 60%,
+    40% 80%,
+    20% 80%,
+    20% 100%,
+    0 100%,
+    0 80%,
+    20% 80%,
+    20% 60%,
+    40% 60%,
+    40% 40%,
+    20% 40%,
+    20% 20%,
+    0 20%
+  );
+}
+
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .header-tools {
-    gap: 2px;
+    gap: 0;
+  }
+
+  .header .play-button,
+  .header .sound-button {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .header #menu-button {
+    --key-padding: 12px;
+    margin-right: 6px;
+  }
+
+  .header .key-mint {
+    --key-padding: 10px 14px 12px;
+  }
+
+  .menu-icon {
+    display: block;
+  }
+
+  #menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .logo img {
+    width: 106px;
   }
 
   /* The list scrolls below the header here, not next to it. */
   body[data-page="schedule"] .header {
     padding-bottom: 14px;
     background: #050607;
+  }
+}
+
+/* Small phones. */
+@media (max-width: 380px) {
+  .logo img {
+    width: 92px;
+  }
+
+  .header .key-mint {
+    --text-size: 18.667px;
+    --key-padding: 14px 12px 15px;
+  }
+}
+
+@media (max-width: 340px) {
+  .header .play-button {
+    display: none;
   }
 }
 

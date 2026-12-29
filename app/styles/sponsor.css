@@ -117,6 +117,11 @@ body[data-section="sponsor"][data-motion="full"] .sponsor-page > * {
   object-fit: cover;
 }
 
+.sponsor-page > .key {
+  justify-self: start;
+  margin-bottom: 44px;
+}
+
 .sponsor-page .key-row {
   flex-wrap: wrap;
   margin-top: 44px;
@@ -138,6 +143,10 @@ body[data-section="sponsor"][data-motion="full"] .sponsor-page > * {
     margin-top: 32px;
   }
 
+  .sponsor-page > .key {
+    margin-bottom: 24px;
+  }
+
   .sponsor-page .key-row {
     margin-top: 32px;
   }
@@ -147,6 +156,10 @@ body[data-section="sponsor"][data-motion="full"] .sponsor-page > * {
   .sponsor-page {
     padding-top: 118px;
     padding-bottom: 32px;
+  }
+
+  .sponsor-page > .key {
+    margin-bottom: 16px;
   }
 
   .sponsor-page .sponsor-about {

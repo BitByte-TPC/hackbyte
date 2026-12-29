@@ -1,9 +1,11 @@
 /** The words that go with the name badges in experience/scenes/lanyards.ts. */
-import { PEOPLE, type BadgeGroup } from "@/content/people";
+import { PEOPLE } from "@/content/people";
+import type { CrewGroup } from "@/content/site";
+import { BackKey } from "./BackKey";
 import { Key } from "./Key";
 
 /** The badges are in 3D. These buttons are their keyboard and reader version. */
-export function BadgeButtons({ group }: { group: BadgeGroup }) {
+export function BadgeButtons({ group }: { group: CrewGroup }) {
   return (
     <ul className="hidden-links">
       {PEOPLE.map((person, i) =>
@@ -29,9 +31,17 @@ export function BadgeButtons({ group }: { group: BadgeGroup }) {
 export function PersonCard() {
   return (
     <section id="person" className="person" data-tone="dark" aria-live="polite" hidden>
+      <BackKey data-action="person-close" />
       <h2 id="person-name">Name</h2>
+      <p id="person-title">Title</p>
       <div className="key-row">
-        <Key id="person-linkedin" href="https://www.linkedin.com/" target="_blank" rel="noopener">
+        <Key
+          id="person-linkedin"
+          href="https://www.linkedin.com/"
+          target="_blank"
+          rel="noopener"
+          tone="ink"
+        >
           LinkedIn
         </Key>
         <Key
@@ -43,9 +53,6 @@ export function PersonCard() {
           aria-label="X"
         >
           X
-        </Key>
-        <Key tone="white" data-action="person-close">
-          Back
         </Key>
       </div>
     </section>

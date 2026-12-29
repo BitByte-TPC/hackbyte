@@ -33,11 +33,41 @@
   --side: #8d939e;
 }
 
-.key-ink,
-.header[data-tone="light"] .key-white {
+.key-ink {
   --face: var(--ink);
   --side: #4a4d57;
   --text: var(--white);
+}
+
+.back-label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* An arrow to the left, in the pixels of the font. */
+.back-arrow {
+  width: 28px;
+  height: 20px;
+  background: currentColor;
+  clip-path: polygon(
+    0px 8px,
+    4px 8px,
+    4px 4px,
+    8px 4px,
+    8px 0px,
+    12px 0px,
+    12px 8px,
+    28px 8px,
+    28px 12px,
+    12px 12px,
+    12px 20px,
+    8px 20px,
+    8px 16px,
+    4px 16px,
+    4px 12px,
+    0px 12px
+  );
 }
 
 .key-body {

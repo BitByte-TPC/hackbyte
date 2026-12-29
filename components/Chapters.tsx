@@ -68,7 +68,9 @@ function Prizes() {
           <br />
           Move the claw and press Drop.
         </p>
-        <Key data-action="drop">Drop</Key>
+        <Key tone="white" data-action="drop">
+          Drop
+        </Key>
         <details>
           <summary>See all prizes</summary>
           <ul>

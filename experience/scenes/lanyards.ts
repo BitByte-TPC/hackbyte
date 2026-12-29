@@ -1,34 +1,32 @@
 /** Name badges on their straps, one per person. Click one to pull it closer. */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { PEOPLE, PHOTO_SHEETS, type BadgeGroup, type Person } from "@/content/people";
-import { displayFont } from "../core/fonts";
+import { PEOPLE, type Person } from "@/content/people";
+import type { CrewGroup } from "@/content/site";
 import { hud } from "../core/hud";
 import { motion } from "../core/motion";
-import { UV_VERTEX } from "../core/shaders";
 import { sound } from "../core/sound";
 import { isPortrait, pointer, view } from "../core/viewport";
-import { loadTexture } from "../kit/assets";
-import { createCanvas, createCanvasTexture, drawCentredLines } from "../kit/canvasText";
-import { createGhost } from "../kit/ghost";
 import { COLORS, materials } from "../kit/materials";
 import { damp, mix } from "../kit/math";
+import { CARD, createNameBadge } from "../kit/nameBadge";
 import { addSun, createCamera, createStage, hitTest } from "../kit/stage";
 import type { Anchor } from "../types";
 
 const WALL_COLOR = "#2732e5";
-const CARD = { width: 1, height: 1.36, depth: 0.05 };
-const PHOTO_SIZE = 0.84;
 /** Distance between two badges, as multiples of the width of one. */
 const PITCH = { x: 1.3, y: 1.62 };
 const STRAP_LENGTH = 14;
 /** How far up a badge goes to be out of sight. */
 const LIFT = 9;
 const VIEW_HEIGHT = 6.97;
-const GHOST_SCALE = 0.68;
+/** In the story this mentor falls in from above first. It is a place in the middle of the wall. */
+const FIRST = 6;
+export const firstMentor = PEOPLE.filter(({ group }) => group === "Mentors")[FIRST];
 
-/** In the story the badges share the screen with text, and the ghost hangs between them. */
+/** In the story the badges share the screen with text. */
 type Place = "chapter" | "page";
+type Shape = "wide" | "tall";
 
 interface Arrangement {
   /** Badges per row, from the top. Neighbouring rows differ by one, so straps pass between badges. */
@@ -40,62 +38,33 @@ interface Arrangement {
   bottom: number;
 }
 
-const PAGE_AREA = {
-  wide: { x: 0.02, width: 0.84, top: 0.285, bottom: -0.34 },
-  tall: { x: 0, width: 0.92, top: 0.27, bottom: -0.31 },
+const AREAS: Record<Place, Record<Shape, Omit<Arrangement, "rows">>> = {
+  chapter: {
+    wide: { x: 0.185, width: 0.56, top: 0.35, bottom: -0.46 },
+    tall: { x: 0, width: 0.92, top: 0.37, bottom: -0.17 },
+  },
+  page: {
+    wide: { x: 0.02, width: 0.84, top: 0.33, bottom: -0.34 },
+    tall: { x: 0, width: 0.92, top: 0.37, bottom: -0.35 },
+  },
 };
-const PAGE_ROWS: Record<BadgeGroup, { wide: number[]; tall: number[] }> = {
+const ROWS: Record<CrewGroup, Record<Shape, number[]>> = {
   Organisers: { wide: [6, 7, 8], tall: [5, 4, 5, 4, 3] },
   Speakers: { wide: [3], tall: [2, 1] },
   Mentors: { wide: [5, 4, 5], tall: [4, 3, 4, 3] },
+  Alumni: { wide: [7, 6, 7], tall: [4, 5, 4, 5, 2] },
 };
-/** One place more than there are mentors. That one is for the ghost. */
-const CHAPTER: Record<"wide" | "tall", Arrangement> = {
-  wide: { rows: [4, 5, 6], x: 0.185, width: 0.56, top: 0.35, bottom: -0.46 },
-  tall: { rows: [4, 3, 4, 4], x: 0, width: 0.92, top: 0.37, bottom: -0.17 },
-};
-const STRAP_COLORS: Record<BadgeGroup, string> = {
+const STRAP_COLORS: Record<CrewGroup, string> = {
   Organisers: "#f2ff59",
   Speakers: "#d83000",
   Mentors: COLORS.mint,
+  Alumni: "#fec3b5",
 };
 
-const PHOTO_FRAGMENT = /* glsl */ `
-  uniform sampler2D sheet;
-  uniform vec2 cellOrigin, cellSize;
-  uniform vec3 ink;
-  uniform float reveal;
-  varying vec2 vUv;
-
-  vec3 photoAt(vec2 uv) {
-    return texture2D(sheet, cellOrigin + clamp(uv, 0.004, 0.996) * cellSize).rgb;
-  }
-
-  void main() {
-    // One colour of ink on white, until a circle of the real photo opens up over it.
-    vec3 photo = photoAt(vUv);
-    float light = smoothstep(0.01, 0.62, dot(photo, vec3(0.3, 0.59, 0.11)));
-    vec3 print = mix(ink, vec3(0.93), pow(light, 0.62));
-    float radius = length(vUv - vec2(0.5, 0.55));
-    float covered = smoothstep(reveal - 0.1, reveal + 0.001, radius);
-    gl_FragColor = vec4(mix(photo, print, covered), 1.0);
-  }
-`;
-
-const cardGeometry = new RoundedBoxGeometry(CARD.width, CARD.height, CARD.depth, 3, 0.024);
-const photoGeometry = new THREE.PlaneGeometry(PHOTO_SIZE, PHOTO_SIZE);
 /** What the pointer has to hit: a bit more than the card, because fingers are not precise. */
 const targetGeometry = new THREE.PlaneGeometry(1.24, 1.56);
-const nameGeometry = new THREE.PlaneGeometry(0.84, 0.315);
 const strapGeometry = new THREE.BoxGeometry(0.13, STRAP_LENGTH, 0.012);
 const clipGeometry = new RoundedBoxGeometry(0.16, 0.2, 0.09, 2, 0.02);
-const cardMaterial = new THREE.MeshPhysicalMaterial({
-  color: COLORS.white,
-  roughness: 0.42,
-  clearcoat: 0.6,
-  clearcoatRoughness: 0.2,
-});
-
 function createStrap(material: THREE.Material, bottom: number) {
   const strap = new THREE.Mesh(strapGeometry, material);
   strap.position.set(0, bottom + STRAP_LENGTH / 2, -0.01);
@@ -105,70 +74,16 @@ function createStrap(material: THREE.Material, bottom: number) {
   return [strap, clip];
 }
 
-/** Two lines that are as even as possible, so the letters can be large. */
-function splitName(name: string) {
-  const words = name.toUpperCase().split(" ");
-  const splits = words
-    .slice(1)
-    .map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]);
-  const longest = (lines: string[]) => Math.max(...lines.map((line) => line.length));
-  return splits.sort((a, b) => longest(a) - longest(b))[0] ?? words;
-}
-
-function drawName(name: string) {
-  const context = createCanvas(352, 132);
-  const lines = splitName(name);
-  let scale = 6;
-  const isTooWide = () => {
-    context.font = displayFont(scale);
-    return lines.some((line) => context.measureText(line).width > context.canvas.width);
-  };
-  while (scale > 2 && isTooWide()) {
-    scale -= 0.5;
-  }
-  context.fillStyle = COLORS.ink;
-  drawCentredLines(context, lines, { x: 176, y: 66, scale, lineGap: 2.5 });
-  return createCanvasTexture(context);
-}
-
 function createBadge(person: Person, index: number, strapMaterial: THREE.Material) {
-  const { file, columns, rows } = PHOTO_SHEETS[person.group];
-  const uniforms = {
-    sheet: { value: loadTexture(`/people/${file}.webp`, `/people/small/${file}.webp`) },
-    cellOrigin: {
-      value: new THREE.Vector2(
-        (person.cell % columns) / columns,
-        1 - (Math.floor(person.cell / columns) + 1) / rows,
-      ),
-    },
-    cellSize: { value: new THREE.Vector2(1 / columns, 1 / rows) },
-    ink: { value: new THREE.Color("#141a8c") },
-    reveal: { value: 0 },
-  };
-  const card = new THREE.Mesh(cardGeometry, cardMaterial);
-  card.castShadow = card.receiveShadow = true;
+  const { face, uniforms } = createNameBadge(person);
   const target = new THREE.Mesh(targetGeometry);
   target.visible = false;
-  const photo = new THREE.Mesh(
-    photoGeometry,
-    new THREE.ShaderMaterial({ uniforms, vertexShader: UV_VERTEX, fragmentShader: PHOTO_FRAGMENT }),
-  );
-  photo.position.set(0, 0.17, CARD.depth / 2 + 0.002);
-  const name = new THREE.Mesh(
-    nameGeometry,
-    new THREE.MeshStandardMaterial({
-      map: drawName(person.name),
-      transparent: true,
-      roughness: 0.6,
-      depthWrite: false,
-    }),
-  );
-  name.position.set(0, -0.455, CARD.depth / 2 + 0.003);
   const root = new THREE.Group();
-  root.add(card, target, photo, name, ...createStrap(strapMaterial, CARD.height / 2 + 0.03));
+  root.add(face, target, ...createStrap(strapMaterial, CARD.height / 2 + 0.03));
   return {
     person,
     root,
+    face,
     target,
     uniforms,
     phase: index * 2.4,
@@ -249,21 +164,11 @@ export function createLanyards() {
   scene.add(wall);
   addSun(scene, { color: "#ffffff", intensity: 2.7, from: [-5, 8, 11], shadowArea: 9 });
 
-  const ghost = createGhost();
-  const ghostHanger = new THREE.Group();
-  const ghostSwing = createHanging();
-  ghostHanger.add(
-    ghost.root,
-    ...createStrap(new THREE.MeshStandardMaterial({ color: COLORS.mint, roughness: 0.7 }), 2),
-  );
-  scene.add(ghostHanger);
-  const anchor: Anchor = { object: ghost.root, height: 2, standing: true, hide: ghost.root };
-
   type Badge = ReturnType<typeof createBadge>;
-  const groups = new Map<BadgeGroup, Badge[]>();
+  const groups = new Map<CrewGroup, Badge[]>();
   let badges: Badge[] = [];
   let place: Place = "chapter";
-  let layout = { scale: 1, slots: [] as { x: number; y: number; z: number }[], ghostSlot: -1 };
+  let layout = { scale: 1, slots: [] as { x: number; y: number; z: number }[] };
   let hovered: Badge | null = null;
   let underPointer: Badge | null = null;
   let picked: Badge | null = null;
@@ -271,7 +176,7 @@ export function createLanyards() {
   let lastPointerX = 0;
   const labelPosition = new THREE.Vector3();
 
-  function getBadges(group: BadgeGroup) {
+  function getBadges(group: CrewGroup) {
     let members = groups.get(group);
     if (!members) {
       const strap = new THREE.MeshStandardMaterial({ color: STRAP_COLORS[group], roughness: 0.7 });
@@ -285,18 +190,10 @@ export function createLanyards() {
   }
 
   function updateLayout() {
-    const shape = isPortrait() ? "tall" : "wide";
-    if (!badges.length) {
-      return;
-    }
-    if (place === "chapter") {
-      const rows = fitRows(CHAPTER[shape].rows, badges.length + 1);
-      // The ghost hangs in the middle of the second row.
-      const ghostSlot = rows[0] + Math.floor(rows[1] / 2);
-      layout = { ...arrange({ ...CHAPTER[shape], rows }), ghostSlot };
-    } else {
-      const rows = fitRows(PAGE_ROWS[badges[0].person.group][shape], badges.length);
-      layout = { ...arrange({ ...PAGE_AREA[shape], rows }), ghostSlot: -1 };
+    if (badges.length) {
+      const shape = isPortrait() ? "tall" : "wide";
+      const rows = fitRows(ROWS[badges[0].person.group][shape], badges.length);
+      layout = arrange({ ...AREAS[place][shape], rows });
     }
   }
 
@@ -335,9 +232,6 @@ export function createLanyards() {
     }
   }
 
-  const slotOf = (index: number) =>
-    layout.slots[layout.ghostSlot >= 0 && index >= layout.ghostSlot ? index + 1 : index];
-
   /** How hard the pointer brushes past a point on the wall. */
   function getPush(x: number, y: number, speed: number) {
     const dx = (pointer.easedX * VIEW_HEIGHT * view.aspect) / 2 - x;
@@ -347,9 +241,10 @@ export function createLanyards() {
 
   function updateBadge(badge: Badge, index: number, speed: number, time: number, dt: number) {
     const { root, uniforms, phase } = badge;
-    const slot = slotOf(index);
+    const slot = layout.slots[index];
     const isPicked = badge === picked;
-    const isUp = !hasArrived || (picked !== null && !isPicked);
+    const isEarly = place === "chapter" && index === FIRST;
+    const isUp = (!hasArrived && !isEarly) || (picked !== null && !isPicked);
     hang(badge, isPicked ? 0 : getPush(slot.x, slot.y, speed), isUp, dt);
     root.visible = badge.lift < 0.98;
     const ease = motion.isReduced ? 1000 : 1;
@@ -381,36 +276,19 @@ export function createLanyards() {
     root.scale.setScalar(mix(layout.scale * (1 + focus * 0.16), portrait ? 1.95 : 3, near));
   }
 
-  function updateGhost(speed: number, time: number, dt: number) {
-    ghostHanger.visible = layout.ghostSlot >= 0;
-    if (!ghostHanger.visible) {
-      return;
-    }
-    const slot = layout.slots[layout.ghostSlot];
-    hang(ghostSwing, getPush(slot.x, slot.y, speed), picked !== null, dt);
-    const size = GHOST_SCALE * layout.scale;
-    const angle = ghostSwing.swing + Math.sin(time * 0.8) * 0.02;
-    const reach = VIEW_HEIGHT / 2 + 1.5 - slot.y;
-    ghostHanger.position.set(
-      slot.x + Math.sin(angle) * reach,
-      slot.y - size + ghostSwing.lift * LIFT,
-      slot.z + 0.1,
-    );
-    ghostHanger.rotation.set(0, ghostSwing.twist, angle);
-    ghostHanger.scale.setScalar(size);
-    ghost.look(pointer.easedX * 0.5, -pointer.easedY * 0.25);
-    ghost.update(dt);
-  }
-
   return {
     scene,
     camera,
-    arrival: anchor,
-    departure: anchor,
     release,
 
+    /** The first badge falls into the scene. Its strap is already there. */
+    get arrival(): Anchor | undefined {
+      const badge = groups.get("Mentors")?.[FIRST];
+      return badge && { object: badge.root, height: CARD.height, hide: badge.face };
+    },
+
     /** Lets the badges of a group down, after the ones that were there. */
-    showGroup(group: BadgeGroup, where: Place) {
+    showGroup(group: CrewGroup, where: Place) {
       for (const { root } of badges) {
         root.visible = false;
       }
@@ -422,7 +300,9 @@ export function createLanyards() {
       badges.forEach((badge, i) =>
         Object.assign(badge, createHanging(), { wait: ((i * 7) % badges.length) * 0.035 }),
       );
-      Object.assign(ghostSwing, createHanging(), { lift: 0 });
+      if (where === "chapter") {
+        Object.assign(badges[FIRST], { lift: 0, wait: 0 });
+      }
       hasArrived = false;
     },
 
@@ -462,7 +342,6 @@ export function createLanyards() {
       lastPointerX = pointer.easedX;
       updateHover();
       badges.forEach((badge, i) => updateBadge(badge, i, speed, time, dt));
-      updateGhost(speed, time, dt);
       if (hovered) {
         hovered.root.localToWorld(labelPosition.set(0, CARD.height / 2, 0)).project(camera);
         hud.label(hovered.person.name, labelPosition.x, labelPosition.y);

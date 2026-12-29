@@ -1,5 +1,5 @@
 /** Pages, chapters, the menu, and the address bar. */
-import { PEOPLE, hasBadges } from "@/content/people";
+import { PEOPLE } from "@/content/people";
 import { CHANNELS, CREW_GROUPS, PAGE_TITLES, SITE } from "@/content/site";
 import { SPONSORS, getSponsorPath, type Sponsor } from "@/content/sponsors";
 import { autoplay } from "./autoplay";
@@ -24,7 +24,7 @@ interface Look {
 
 const PAGES: Record<Exclude<SubPage, "sponsor">, Look> = {
   schedule: { scene: "room", tone: "dark" },
-  crew: { scene: "crew", tone: "mint" },
+  crew: { scene: "lanyards", tone: "dark" },
   photos: { scene: "photos", tone: "dark" },
   contact: { scene: "phone", tone: "light" },
 };
@@ -114,8 +114,7 @@ function showPlace({ page, sponsor }: Place, { seamless = false }: ShowOptions) 
   hud.setPowered(true);
   setPage(page, sponsor);
   if (page === "crew") {
-    hud.setCrewGroup("", "mint");
-    getScene("crew").showGroup(null);
+    prepareCrewGroup(0);
   } else if (page === "sponsor") {
     getScene("sponsor").show(sponsor);
   }
@@ -193,18 +192,16 @@ export function visit(href: string) {
   }
 }
 
-/** The team is a class photo of ghosts. The groups we have photos of are name badges instead. */
+function prepareCrewGroup(index: number) {
+  const group = CREW_GROUPS[index];
+  hud.setCrewGroup(group);
+  getScene("lanyards").showGroup(group, "page");
+}
+
 export function showCrewGroup(index: number) {
-  const group = CREW_GROUPS[index] ?? null;
-  if (group && hasBadges(group)) {
-    hud.setCrewGroup(group, "dark");
-    getScene("lanyards").showGroup(group, "page");
-    cutTo("crew", "lanyards", "dark", 0.6);
-  } else {
-    hud.setCrewGroup(group ?? "", "mint");
-    getScene("crew").showGroup(group);
-    cutTo("crew", "crew", "mint", 0.6);
-  }
+  const { scene, tone } = PAGES.crew;
+  prepareCrewGroup(index);
+  cutTo("crew", scene, tone, 0.6);
 }
 
 /** Pulls a badge closer. On the team page that may take another tab first. */

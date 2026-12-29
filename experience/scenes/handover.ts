@@ -1,9 +1,9 @@
 /**
  * The thread through the site: something falls out of one scene and lands in the next.
  *
- * The ghost stays behind in the hero and again in 36 hours, so keycaps make those trips. He drops in
- * at the sponsors and falls the rest of the way himself. Meanwhile both scenes hide their own copy:
- * this one starts where the first was and ends where the second will be.
+ * The ghost stays behind in the hero and again in 36 hours, so keycaps make those trips. A name
+ * badge falls into the mentors, and he drops in again after them. Meanwhile both scenes hide their
+ * own copy: this one starts where the first was and ends where the second will be.
  */
 import * as THREE from "three";
 import { STOPS } from "@/content/site";
@@ -12,9 +12,11 @@ import { isPortrait, view } from "../core/viewport";
 import { createGhost } from "../kit/ghost";
 import { createKeycap } from "../kit/keycap";
 import { COLORS } from "../kit/materials";
+import { CARD, createNameBadge } from "../kit/nameBadge";
 import { TAU, mix, smooth } from "../kit/math";
 import { addSun, createStage } from "../kit/stage";
 import type { Anchor, SceneId, SceneModule } from "../types";
+import { firstMentor } from "./lanyards";
 
 const FOV = 30;
 const DISTANCE = 20;
@@ -68,7 +70,7 @@ export function createHandover() {
     sizeInAir: number,
     tilt = 0,
   ): Faller => {
-    object.position.y = -height / 2;
+    object.position.y -= height / 2;
     const wrapper = new THREE.Group();
     wrapper.add(object);
     pivot.add(wrapper);
@@ -83,12 +85,15 @@ export function createHandover() {
   const snackColor = new THREE.Color(snackStop.hue);
 
   const ghostFaller = createFaller(ghost.root, 2, 0.62);
+  const badge = createNameBadge(firstMentor).face;
+  badge.position.y = CARD.height / 2;
+  const badgeFaller = createFaller(badge, CARD.height, 0.5);
   /** Keyed by the scene that is being left. */
   const fallers: Partial<Record<SceneId, Faller>> = {
     swarm: createFaller(cube.root, 0.6, 0.24, 0.5),
     hours: createFaller(lateKey.root, 0.6, 0.24, 0.6),
     claw: ghostFaller,
-    lid: ghostFaller,
+    lid: badgeFaller,
     lanyards: ghostFaller,
     ouija: ghostFaller,
   };
@@ -117,7 +122,7 @@ export function createHandover() {
       }
       const end = project(to.arrival, to.camera);
       end.y -= 2 * (1 - progress);
-      // Nobody leaves the prizes, so there he drops in from above the screen.
+      // Not every scene has something that leaves. Then it drops in from above the screen.
       let start = { x: end.x + 0.1, y: 1.6, size: end.size };
       if (from.departure) {
         start = project(from.departure, from.camera);
@@ -138,7 +143,7 @@ export function createHandover() {
       pivot.scale.setScalar(Math.max(0.001, (size * HALF_HEIGHT) / faller.height));
 
       const spin = motion.isReduced ? 0 : travelled * TAU;
-      if (faller !== ghostFaller) {
+      if (faller !== ghostFaller && faller !== badgeFaller) {
         pivot.rotation.set(faller.tilt + spin, 0, -spin);
         cube.material.color.lerpColors(cubeColor, snackColor, travelled);
         return;
@@ -147,6 +152,9 @@ export function createHandover() {
         pivot.rotation.set(0, spin, motion.isReduced ? 0 : airborne * 0.4);
       } else {
         pivot.rotation.set(0, 0, -spin);
+      }
+      if (faller === badgeFaller) {
+        return;
       }
       ghost.play(progress > 0.05 && progress < 0.95 ? "fall" : "idle", { fade: 0.14 });
       ghost.update(dt);

@@ -17,7 +17,6 @@ export type SceneId =
   | "lanyards"
   | "ouija"
   | "out"
-  | "crew"
   | "photos"
   | "phone"
   | "menu";

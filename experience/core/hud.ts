@@ -2,7 +2,7 @@
  * The HTML around the 3D. React renders the markup once (see components/), and from then on this
  * module is the only one that changes it.
  */
-import { PROFILES, getLinkedIn, getX, type Person } from "@/content/people";
+import { PROFILES, getLinkedIn, getTitle, getX, type Person } from "@/content/people";
 import type { Prize, ScheduleDay, Stop } from "@/content/site";
 import type { SectionId, Tone } from "../types";
 import { view } from "./viewport";
@@ -36,9 +36,9 @@ const elements = {
   hero: byId("hero"),
   finale: byId("register"),
   photos: byId("photos"),
-  crew: byId("crew"),
   person: byId("person"),
   personName: byId("person-name"),
+  personTitle: byId("person-title"),
   personLinkedIn: byId<HTMLAnchorElement>("person-linkedin"),
   personX: byId<HTMLAnchorElement>("person-x"),
   label: byId("label"),
@@ -162,8 +162,7 @@ export const hud = {
     }
   },
 
-  setCrewGroup(group: string, tone: Tone) {
-    elements.crew.dataset.tone = tone;
+  setCrewGroup(group: string) {
     for (const tab of crewTabs) {
       tab.setAttribute("aria-pressed", String(tab.dataset.crewGroup === group));
     }
@@ -199,6 +198,7 @@ export const hud = {
       const profile = PROFILES[person.name];
       const x = profile && getX(profile);
       elements.personName.textContent = person.name;
+      elements.personTitle.textContent = getTitle(person);
       elements.personLinkedIn.hidden = !profile;
       elements.personLinkedIn.href = profile ? getLinkedIn(profile) : "";
       elements.personX.hidden = !x;

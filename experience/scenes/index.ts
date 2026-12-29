@@ -3,7 +3,6 @@ import { state } from "../state";
 import type { Host, SceneId, SceneModule } from "../types";
 import { createBoot } from "./boot";
 import { createClawMachine } from "./claw";
-import { createCrew } from "./crew";
 import { createHours } from "./hours";
 import { createLanyards } from "./lanyards";
 import { createLid } from "./lid";
@@ -27,7 +26,6 @@ export interface Scenes {
   lanyards: ReturnType<typeof createLanyards>;
   ouija: ReturnType<typeof createOuija>;
   out: ReturnType<typeof createOut>;
-  crew: ReturnType<typeof createCrew>;
   photos: ReturnType<typeof createPhotos>;
   phone: ReturnType<typeof createPhone>;
   menu: ReturnType<typeof createMenu>;
@@ -46,7 +44,6 @@ const factories: { [Id in SceneId]: () => Scenes[Id] } = {
   lanyards: createLanyards,
   ouija: createOuija,
   out: createOut,
-  crew: () => createCrew(host),
   photos: createPhotos,
   phone: () => createPhone(host),
   menu: () => createMenu(host),
