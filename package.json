@@ -12,7 +12,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "optimise-models": "node scripts/optimise-models.mjs"
+    "optimise-models": "node scripts/optimise-models.mjs",
+    "build-previews": "node scripts/build-previews.mjs",
+    "slow": "node scripts/slow-network.mjs"
   },
   "dependencies": {
     "lenis": "^1.3.32",
@@ -33,6 +35,7 @@
     "eslint-config-next": "16.5.3",
     "meshoptimizer": "^1.3.0",
     "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
     "typescript": "^5"
   }
 }
