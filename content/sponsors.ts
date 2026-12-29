@@ -1,10 +1,28 @@
-/** The sponsors: their sticker on the laptop, and what their own page says. */
+/** The sponsors: their sticker on the laptop, their cartridge on the shelf, and what their own page says. */
 
 export type StickerTone = "mint" | "ink" | "white" | "red" | "blue" | "violet" | "acid" | "peach";
 export type StickerShape = "burst" | "notch" | "pill" | "round";
 
+export type TierId = "title" | "gold" | "silver" | "food" | "platform";
+
+export interface Tier {
+  id: TierId;
+  name: string;
+  line: string;
+}
+
+/** Every kind of sponsor, in the order of the shelves. */
+export const TIERS: Tier[] = [
+  { id: "title", name: "Title sponsor", line: "The biggest one of all." },
+  { id: "gold", name: "Gold", line: "They gave a lot." },
+  { id: "silver", name: "Silver", line: "They gave a lot too." },
+  { id: "food", name: "Food", line: "They feed you. Be nice to them." },
+  { id: "platform", name: "Platform", line: "They help us run it. You could be next." },
+];
+
 export interface Sponsor {
   name: string;
+  tier: TierId;
   /** The last part of the address of their page. */
   slug: string;
   /** Sticker size. Bigger sponsors get bigger stickers. */
@@ -13,6 +31,8 @@ export interface Sponsor {
   shape: StickerShape;
   /** Where the sticker sits on the laptop, and how far it is turned. */
   at: [x: number, y: number, angle: number];
+  /** The background their logo is made for. White if left out. The file is in public/sponsor-logos/. */
+  logoPaper?: string;
   /** What they do, in one line. */
   about: string;
   site?: string;
@@ -27,6 +47,7 @@ export interface Sponsor {
 export const SPONSORS: Sponsor[] = [
   {
     name: "Webdock",
+    tier: "title",
     slug: "webdock",
     size: 3,
     tone: "mint",
@@ -37,6 +58,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "GitHub",
+    tier: "gold",
     slug: "github",
     size: 2.3,
     tone: "ink",
@@ -48,6 +70,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "Logitech",
+    tier: "gold",
     slug: "logitech",
     size: 2.3,
     tone: "white",
@@ -58,6 +81,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "ArmorIQ",
+    tier: "silver",
     slug: "armoriq",
     size: 1.7,
     tone: "red",
@@ -74,6 +98,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "SpacetimeDB",
+    tier: "silver",
     slug: "spacetimedb",
     size: 1.7,
     tone: "ink",
@@ -89,6 +114,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "Rovo",
+    tier: "silver",
     slug: "rovo",
     size: 1.6,
     tone: "blue",
@@ -104,6 +130,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "Insforge",
+    tier: "silver",
     slug: "insforge",
     size: 1.6,
     tone: "mint",
@@ -114,6 +141,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "Superplane",
+    tier: "silver",
     slug: "superplane",
     size: 1.6,
     tone: "violet",
@@ -130,6 +158,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "AI Square",
+    tier: "silver",
     slug: "ai-square",
     size: 1.5,
     tone: "acid",
@@ -140,6 +169,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "HackCulture",
+    tier: "platform",
     slug: "hackculture",
     size: 1.4,
     tone: "white",
@@ -150,6 +180,7 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "The Biryani Alchemy",
+    tier: "food",
     slug: "the-biryani-alchemy",
     size: 1.5,
     tone: "peach",
@@ -159,15 +190,18 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "Onni Pizza",
+    tier: "food",
     slug: "onni-pizza",
     size: 1.3,
     tone: "red",
     shape: "round",
     at: [3, 2.38, 0.14],
+    logoPaper: "#181818",
     about: "Pizza.",
   },
   {
     name: "Roll Ricks",
+    tier: "food",
     slug: "roll-ricks",
     size: 1.3,
     tone: "acid",
@@ -177,21 +211,25 @@ export const SPONSORS: Sponsor[] = [
   },
   {
     name: "Daluram",
+    tier: "food",
     slug: "daluram",
     size: 1.2,
     tone: "white",
     shape: "notch",
     at: [-3.2, 2.3, -0.14],
+    logoPaper: "#000000",
     about: "A friend of HackByte.",
     site: "https://daluram.com/",
   },
   {
     name: "Haji Basheer",
+    tier: "food",
     slug: "haji-basheer",
     size: 1.3,
     tone: "mint",
     shape: "pill",
     at: [0.35, 1.02, 0.04],
+    logoPaper: "#000000",
     about: "A friend of HackByte.",
     site: "https://hajibasheer.com/",
   },

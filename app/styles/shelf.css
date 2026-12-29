@@ -1,0 +1,161 @@
+/* All sponsors, on the shelves of a game shop. The boxes here decide where the 3D puts everything. */
+
+.shelf-page {
+  position: relative;
+  z-index: 2;
+  display: none;
+  padding: 0 var(--margin);
+  /* Text on its way out dissolves below the header, like on the page of a sponsor. */
+  mask-image: linear-gradient(
+    transparent calc(var(--gone, 0px) + 98px),
+    #000 calc(var(--gone, 0px) + 124px)
+  );
+}
+
+body[data-page="shelf"] .shelf-page,
+body:not(.ready):has([data-start="shelf"]) .shelf-page {
+  display: block;
+}
+
+body[data-section="menu"] .shelf-page {
+  visibility: hidden;
+}
+
+.tier {
+  display: grid;
+  grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
+  align-items: center;
+  min-height: 100vh;
+  padding: 20vh 0 14vh;
+}
+
+.tier-text {
+  position: sticky;
+  top: 36vh;
+  display: grid;
+  gap: 32px;
+  align-self: start;
+  justify-items: start;
+}
+
+.tier-text h2 {
+  margin-left: -4px;
+}
+
+.tier-text p {
+  max-width: 250px;
+}
+
+.tier ul {
+  --columns: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 104px 44px;
+  max-width: calc((100vh - 200px) * 1.16);
+  margin-left: 4vw;
+}
+
+[data-tier="title"] ul {
+  --columns: 1;
+  width: min(80%, calc((100vh - 300px) * 0.85));
+  max-width: none;
+  margin-inline: auto;
+}
+
+:is([data-tier="gold"], [data-tier="platform"]) ul {
+  --columns: 2;
+  gap: 104px 72px;
+  max-width: calc((100vh - 200px) * 1.14);
+}
+
+.cartridge {
+  display: block;
+  aspect-ratio: 1 / 1.12;
+  text-decoration: none;
+}
+
+/* Around the cartridge once it has come forward. */
+.cartridge:focus-visible {
+  outline-offset: 18px;
+}
+
+/* The name is printed on the cartridge, which comes with the 3D. */
+body.ready .cartridge span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+body:not(.ready) .cartridge {
+  display: grid;
+  place-items: center;
+  font: 400 var(--display-2) / 0.8 var(--font-display);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .tier {
+    display: block;
+    min-height: 0;
+    padding: 72px 0 64px;
+  }
+
+  .tier:first-of-type {
+    padding-top: 112px;
+  }
+
+  .tier-text {
+    position: static;
+    gap: 22px;
+    margin-bottom: 52px;
+  }
+
+  .tier-text p {
+    max-width: none;
+  }
+
+  /* No room for two keys on the home page. This one is on the shelf page too. */
+  .sponsors .key-white {
+    display: none;
+  }
+
+  .tier ul {
+    --columns: 2;
+    gap: 64px 22px;
+    max-width: none;
+    margin-left: 0;
+  }
+
+  [data-tier="title"] ul {
+    --columns: 1;
+
+    width: min(100%, 300px);
+  }
+
+  :is([data-tier="gold"], [data-tier="platform"]) ul {
+    gap: 64px 22px;
+    max-width: none;
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .tier {
+    padding: 92px 0 56px;
+  }
+
+  .tier-text {
+    top: 92px;
+    gap: 16px;
+  }
+
+  .tier ul {
+    max-width: 460px;
+  }
+
+  [data-tier="title"] ul {
+    width: 210px;
+  }
+}

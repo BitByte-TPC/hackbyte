@@ -82,6 +82,7 @@ const MOODS: Partial<Record<MusicScene, Mood>> = {
   boot: { ...OPEN_AIR, lowpass: 300, level: 0 },
   room: { ...OPEN_AIR, lowpass: 900, level: 0.9 },
   lid: { ...OPEN_AIR, lowpass: 9000, highpass: 240, level: 0.9 },
+  shelf: { ...OPEN_AIR, level: 0.9 },
   sponsor: { ...OPEN_AIR, lowpass: 9000, highpass: 240, level: 0.9 },
   ouija: { ...OPEN_AIR, lowpass: 520, level: 1.1, speed: 0.92 },
   menu: { ...OPEN_AIR, lowpass: 3000, highpass: 480, level: 0.75 },

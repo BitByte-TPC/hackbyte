@@ -204,9 +204,9 @@ function drawSingleScene(time: number, dt: number) {
   } else if (state.section === "photos") {
     progress = clamp(lenis.scroll / Math.max(1, lenis.limit));
     hud.setPhotosEnded(progress > 0.93);
-  } else if (state.section === "sponsor") {
+  } else if (state.section === "sponsor" || state.section === "shelf") {
     progress = lenis.scroll / view.height;
-    hud.setSponsorScroll(lenis.scroll);
+    hud.setTextScroll(lenis.scroll);
   }
   mainProgress = progress;
   const scene: SceneModule = getScene(state.scene);

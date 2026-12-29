@@ -59,6 +59,7 @@ const actions: Record<string, (value: number) => void> = {
 const focusable: Record<string, (index: number) => void> = {
   channel: (index) => getScene("menu").focus(index),
   sticker: (index) => getScene("lid").focus(index),
+  cartridge: (index) => getScene("shelf").focus(index),
   badge: (index) => getScene("lanyards").focus(index),
   contact: (index) => getScene("phone").focus(index),
 };
@@ -78,6 +79,8 @@ function listenToClicks() {
         getScene("menu").open(Number(link.dataset.channel));
       } else if (link.dataset.sticker) {
         getScene("lid").open(Number(link.dataset.sticker));
+      } else if (link.dataset.cartridge) {
+        getScene("shelf").open(Number(link.dataset.cartridge));
       } else {
         navigation.navigate(link.href);
       }
@@ -124,7 +127,7 @@ function listenToPointer() {
     { passive: true },
   );
   addEventListener("pointerover", (event) => {
-    const key = event.pointerType === "mouse" ? closest(event, ".key") : null;
+    const key = event.pointerType === "mouse" ? closest(event, ".key, .back") : null;
     if (key && !key.contains(event.relatedTarget as Node | null)) {
       sound.play("tick");
     }

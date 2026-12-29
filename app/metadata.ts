@@ -1,6 +1,6 @@
 /** What search engines and link previews read about each page. */
 import type { Metadata } from "next";
-import { PAGE_TITLES, SITE } from "@/content/site";
+import { PAGE_TITLES, SITE, getPagePath } from "@/content/site";
 import { getSponsorPath, type Sponsor } from "@/content/sponsors";
 import shareImage from "./share-image.jpg";
 
@@ -42,7 +42,7 @@ export const homeMetadata: Metadata = {
 };
 
 export const describePage = (page: keyof typeof PAGE_TITLES, description: string): Metadata => ({
-  ...describe(`/${page}`, `${PAGE_TITLES[page]} | ${SITE.name}`, description),
+  ...describe(getPagePath(page), `${PAGE_TITLES[page]} | ${SITE.name}`, description),
   title: PAGE_TITLES[page],
 });
 

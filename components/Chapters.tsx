@@ -107,9 +107,14 @@ function Sponsors() {
     <Panel section="sponsors" id="sponsors" tone="light">
       <h2>Our sponsors</h2>
       <p>They pay. You eat. Peel one off.</p>
-      <Key href={LINKS.sponsor} tone="ink">
-        Sponsor us
-      </Key>
+      <div className="key-row">
+        <Key href={ROUTES.shelf} tone="ink">
+          See them all
+        </Key>
+        <Key href={LINKS.sponsor} tone="white">
+          Sponsor us
+        </Key>
+      </div>
       {/* The stickers are in 3D. These links are their keyboard and reader version. */}
       <ul className="hidden-links">
         {SPONSORS.map((sponsor, i) => (

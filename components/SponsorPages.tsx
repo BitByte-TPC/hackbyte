@@ -26,7 +26,7 @@ function SponsorPage({ sponsor }: { sponsor: Sponsor }) {
   const { name, slug, about, site, steps, guide, photos } = sponsor;
   return (
     <article className="sponsor-page" data-sponsor={slug}>
-      <BackKey href={ROUTES.sponsors} />
+      <BackKey href={ROUTES.sponsors} data-sponsor-back />
       <h1 className="visually-hidden">{name}</h1>
       <p className="sponsor-about">{about}</p>
       <Prize sponsor={sponsor} />

@@ -1,7 +1,7 @@
 import type * as THREE from "three";
 import type { Sponsor } from "@/content/sponsors";
 
-export type PageId = "home" | "schedule" | "crew" | "photos" | "contact" | "sponsor";
+export type PageId = "home" | "schedule" | "crew" | "photos" | "contact" | "shelf" | "sponsor";
 export type ChapterId =
   "hero" | "swarm" | "hours" | "prizes" | "sponsors" | "mentors" | "ask" | "out";
 /** What the page shows: a chapter, a page of its own, or one of the two screens around them. */
@@ -13,6 +13,7 @@ export type SceneId =
   | "hours"
   | "claw"
   | "lid"
+  | "shelf"
   | "sponsor"
   | "lanyards"
   | "ouija"
@@ -68,8 +69,8 @@ export interface Host {
   /** The monitor has filled the screen, so the story can start. */
   startStory(): void;
   openChannel(index: number): void;
-  /** The sticker of this sponsor fills the screen, so their page can take over. */
-  openSponsor(sponsor: Sponsor): void;
+  /** Seamless when their sticker fills the screen already, so their page can take over unseen. */
+  openSponsor(sponsor: Sponsor, options: { seamless: boolean }): void;
   /** Opens a link that is not part of the site. */
   visit(href: string): void;
 }

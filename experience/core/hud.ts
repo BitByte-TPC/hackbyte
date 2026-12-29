@@ -51,6 +51,11 @@ const playButtons = [...document.querySelectorAll<HTMLElement>("[data-play]")];
 const questionButtons = [...document.querySelectorAll<HTMLElement>("[data-question]")];
 const crewTabs = [...document.querySelectorAll<HTMLElement>("[data-crew-group]")];
 const sponsorPages = [...document.querySelectorAll<HTMLElement>("[data-sponsor]")];
+const sponsorBackKeys = [...document.querySelectorAll<HTMLAnchorElement>("[data-sponsor-back]")];
+/** In the order of their numbers. On the page they are grouped by tier. */
+const cartridges = [...document.querySelectorAll<HTMLElement>("[data-cartridge]")].sort(
+  (a, b) => Number(a.dataset.cartridge) - Number(b.dataset.cartridge),
+);
 const days = [...document.querySelectorAll<HTMLElement>("[data-day]")];
 // Only the text panels. The body has a data-section too, and moving it would unpin the 3D canvas.
 const panels = [...document.querySelectorAll<HTMLElement>(".panel[data-section]")];
@@ -178,12 +183,22 @@ export const hud = {
     }
   },
 
+  /** Back leads to where the visitor came from: the laptop or the shelf. */
+  setSponsorBack(href: string) {
+    for (const key of sponsorBackKeys) {
+      key.setAttribute("href", href);
+    }
+  },
+
+  /** Where each cartridge belongs on screen. The styles lay them out, the 3D follows. */
+  getCartridgeBoxes: () => cartridges.map((cartridge) => cartridge.getBoundingClientRect()),
+
   /** A sticker is on its way to the camera, so the text of the laptop gets out of the way. */
   setPeeling(isPeeling: boolean) {
     body.classList.toggle("peeling", isPeeling);
   },
 
-  setSponsorScroll(pixels: number) {
+  setTextScroll(pixels: number) {
     body.style.setProperty("--gone", `${pixels}px`);
   },
 

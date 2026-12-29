@@ -32,7 +32,7 @@ const CUES: Partial<Record<ChapterId, [seconds: number, action: () => void][]>> 
 };
 
 /** Screens per second on the pages that scroll freely. Some fit on one screen. */
-const PAGE_SPEED = { photos: 0.4, schedule: 0.16, sponsor: 0.16, crew: 0, contact: 0 };
+const PAGE_SPEED = { photos: 0.4, schedule: 0.16, shelf: 0.24, sponsor: 0.16, crew: 0, contact: 0 };
 
 let isPlaying = false;
 let rested = 0;

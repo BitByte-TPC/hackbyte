@@ -139,7 +139,7 @@ export function createLid(host: Host) {
     flown = 0;
     sound.play("peel", { pan: sticker.x * 0.2 });
     if (motion.isReduced) {
-      host.openSponsor(sticker.sponsor);
+      host.openSponsor(sticker.sponsor, { seamless: false });
       return;
     }
     hud.setPeeling(true);
@@ -194,7 +194,7 @@ export function createLid(host: Host) {
     flood.scale.setScalar(0.001 + spread ** 2 * 18);
     if (flown === 1) {
       hud.setPeeling(false);
-      host.openSponsor(sticker.sponsor);
+      host.openSponsor(sticker.sponsor, { seamless: true });
     }
   }
 

@@ -8,6 +8,7 @@ import { Header } from "@/components/Header";
 import { Contact, Crew, Menu, Photos, Schedule } from "@/components/Pages";
 import { PersonCard } from "@/components/Person";
 import { SponsorPages } from "@/components/SponsorPages";
+import { SponsorShelf } from "@/components/SponsorShelf";
 import { EarlyScript } from "@/components/EarlyScript";
 import { ROUTES, SITE } from "@/content/site";
 import { ORIGIN } from "./metadata";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Crew />
           <Photos />
           <Contact />
+          <SponsorShelf />
           <SponsorPages />
         </main>
         <PersonCard />

@@ -39,35 +39,36 @@
   --text: var(--white);
 }
 
-.back-label {
-  display: flex;
+/* The way back: quiet text without a face, with a hit area as tall as a finger. */
+.back {
+  display: inline-flex;
   gap: 12px;
   align-items: center;
+  min-height: 44px;
+  margin: -8px 0 -8px -12px;
+  padding: 0 12px;
+  color: inherit;
+  font: 400 28px / 0.72 var(--font-display);
+  text-decoration: none;
+  text-transform: uppercase;
+  opacity: 0.66;
+  transition: opacity 0.15s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* An arrow to the left, in the pixels of the font. */
-.back-arrow {
-  width: 28px;
-  height: 20px;
-  background: currentColor;
-  clip-path: polygon(
-    0px 8px,
-    4px 8px,
-    4px 4px,
-    8px 4px,
-    8px 0px,
-    12px 0px,
-    12px 8px,
-    28px 8px,
-    28px 12px,
-    12px 12px,
-    12px 20px,
-    8px 20px,
-    8px 16px,
-    4px 16px,
-    4px 12px,
-    0px 12px
-  );
+.back svg {
+  width: 27px;
+  height: 21px;
+  fill: currentColor;
+  transition: transform 0.2s steps(2);
+}
+
+.back:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+.back:hover svg {
+  transform: translateX(-6px);
 }
 
 .key-body {

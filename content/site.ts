@@ -17,6 +17,7 @@ export const PAGE_TITLES = {
   crew: "The team",
   photos: "Photos",
   contact: "Contact us",
+  shelf: "Our sponsors",
 } as const;
 
 /** Places inside the site. Links to them never load a new page, see experience/navigation.ts. */
@@ -27,7 +28,11 @@ export const ROUTES = {
   crew: "/crew",
   contact: "/contact",
   sponsors: "/#sponsors",
+  shelf: "/sponsors",
 } as const;
+
+export const getPagePath = (page: keyof typeof PAGE_TITLES) =>
+  page === "shelf" ? ROUTES.shelf : `/${page}`;
 
 export const LINKS = {
   register:
@@ -349,7 +354,7 @@ export const CHANNELS: Channel[] = [
   { name: "Last year", screen: ["LAST", "YEAR"], tone: "mint", href: "/#last-year" },
   { name: "36 hours", screen: ["36", "HOURS"], tone: "ink", href: "/#hours" },
   { name: "Prizes", screen: ["PRIZES"], tone: "red", href: "/#prizes" },
-  { name: "Sponsors", screen: ["SPONSORS"], tone: "white", href: "/#sponsors" },
+  { name: "Sponsors", screen: ["SPONSORS"], tone: "white", href: "/sponsors" },
   { name: "Mentors", screen: ["MENTORS"], tone: "mint", href: "/#mentors" },
   { name: "Ask the ghost", screen: ["ASK"], tone: "ink", href: "/#ask" },
   { name: "All times", screen: ["TIMES"], tone: "white", href: "/schedule" },

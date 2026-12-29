@@ -117,7 +117,7 @@ body[data-section="sponsor"][data-motion="full"] .sponsor-page > * {
   object-fit: cover;
 }
 
-.sponsor-page > .key {
+.sponsor-page > .back {
   justify-self: start;
   margin-bottom: 44px;
 }
@@ -143,7 +143,7 @@ body[data-section="sponsor"][data-motion="full"] .sponsor-page > * {
     margin-top: 32px;
   }
 
-  .sponsor-page > .key {
+  .sponsor-page > .back {
     margin-bottom: 24px;
   }
 
@@ -158,7 +158,7 @@ body[data-section="sponsor"][data-motion="full"] .sponsor-page > * {
     padding-bottom: 32px;
   }
 
-  .sponsor-page > .key {
+  .sponsor-page > .back {
     margin-bottom: 16px;
   }
 

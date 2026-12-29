@@ -1,10 +1,9 @@
 /** Pages, chapters, the menu, and the address bar. */
 import { PEOPLE } from "@/content/people";
-import { CHANNELS, CREW_GROUPS, PAGE_TITLES, SITE } from "@/content/site";
+import { CHANNELS, CREW_GROUPS, PAGE_TITLES, ROUTES, SITE, getPagePath } from "@/content/site";
 import { SPONSORS, getSponsorPath, type Sponsor } from "@/content/sponsors";
 import { autoplay } from "./autoplay";
 import { hud } from "./core/hud";
-import { motion } from "./core/motion";
 import { sound } from "./core/sound";
 import { STICKER_TONES } from "./kit/stickers";
 import { cutTo } from "./director";
@@ -27,9 +26,13 @@ const PAGES: Record<Exclude<SubPage, "sponsor">, Look> = {
   crew: { scene: "lanyards", tone: "dark" },
   photos: { scene: "photos", tone: "dark" },
   contact: { scene: "phone", tone: "light" },
+  shelf: { scene: "shelf", tone: "dark" },
 };
+const PAGE_IDS = Object.keys(PAGES) as (keyof typeof PAGES)[];
 
 let isFirstPage = true;
+/** How far down the shelves the visitor was when they picked a cartridge. */
+let shelfScroll = 0;
 /** What the menu covers, so closing it brings that back. */
 let coveredByMenu: { section: SectionId; scene: SceneId; tone: Tone } | null = null;
 
@@ -43,8 +46,8 @@ function toPlace(pathname: string): Place | null {
   if (sponsor) {
     return { page: "sponsor", sponsor };
   }
-  const name = path.slice(1);
-  return name in PAGES ? { page: name as keyof typeof PAGES } : null;
+  const page = PAGE_IDS.find((id) => getPagePath(id) === path);
+  return page ? { page } : null;
 }
 
 /** The text has to stand out against the colour of the sticker. */
@@ -68,6 +71,11 @@ function getTitle(page: PageId, sponsor: Sponsor | null) {
 
 function setPage(page: PageId, sponsor: Sponsor | null = null) {
   autoplay.stop();
+  const isBackAtShelf = page === "shelf" && state.page === "sponsor";
+  if (page === "sponsor" && state.page !== "sponsor") {
+    hud.setSponsorBack(state.page === "shelf" ? ROUTES.shelf : ROUTES.sponsors);
+    shelfScroll = state.page === "shelf" ? lenis.scroll : 0;
+  }
   state.page = page;
   state.sponsor = sponsor;
   hud.setPage(page);
@@ -77,7 +85,7 @@ function setPage(page: PageId, sponsor: Sponsor | null = null) {
   lenis.start();
   // On slow internet people may be reading the schedule by the time the 3D starts.
   if (!isFirstPage) {
-    jumpTo(0);
+    jumpTo(isBackAtShelf ? shelfScroll : 0);
   }
 }
 
@@ -180,8 +188,8 @@ export function openChannel(index: number) {
   navigate(CHANNELS[index].href);
 }
 
-export function openSponsor(sponsor: Sponsor) {
-  navigate(getSponsorPath(sponsor), { seamless: !motion.isReduced });
+export function openSponsor(sponsor: Sponsor, options: ShowOptions) {
+  navigate(getSponsorPath(sponsor), options);
 }
 
 export function visit(href: string) {

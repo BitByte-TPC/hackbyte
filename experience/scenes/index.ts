@@ -12,6 +12,7 @@ import { createOut } from "./out";
 import { createPhone } from "./phone";
 import { createPhotos } from "./photos";
 import { createRoom } from "./room";
+import { createShelf } from "./shelf";
 import { createSponsorPage } from "./sponsor";
 import { createSwarm } from "./swarm";
 
@@ -22,6 +23,7 @@ export interface Scenes {
   hours: ReturnType<typeof createHours>;
   claw: ReturnType<typeof createClawMachine>;
   lid: ReturnType<typeof createLid>;
+  shelf: ReturnType<typeof createShelf>;
   sponsor: ReturnType<typeof createSponsorPage>;
   lanyards: ReturnType<typeof createLanyards>;
   ouija: ReturnType<typeof createOuija>;
@@ -40,6 +42,7 @@ const factories: { [Id in SceneId]: () => Scenes[Id] } = {
   hours: createHours,
   claw: createClawMachine,
   lid: () => createLid(host),
+  shelf: () => createShelf(host),
   sponsor: createSponsorPage,
   lanyards: createLanyards,
   ouija: createOuija,

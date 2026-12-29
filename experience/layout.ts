@@ -18,6 +18,7 @@ function getTrackHeight() {
     case "contact":
       return view.height;
     case "schedule":
+    case "shelf":
     case "sponsor":
       return 0;
   }

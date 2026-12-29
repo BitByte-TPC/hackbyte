@@ -30,6 +30,7 @@ const LATER_SCENES: SceneId[] = [
   "hours",
   "claw",
   "lid",
+  "shelf",
   "sponsor",
   "lanyards",
   "ouija",
