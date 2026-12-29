@@ -44,7 +44,8 @@ const playButtons = [...document.querySelectorAll<HTMLElement>("[data-play]")];
 const questionButtons = [...document.querySelectorAll<HTMLElement>("[data-question]")];
 const crewTabs = [...document.querySelectorAll<HTMLElement>("[data-crew-group]")];
 const days = [...document.querySelectorAll<HTMLElement>("[data-day]")];
-const panels = [...document.querySelectorAll<HTMLElement>("[data-section]")];
+// Only the text panels. The body has a data-section too, and moving it would unpin the 3D canvas.
+const panels = [...document.querySelectorAll<HTMLElement>(".panel[data-section]")];
 
 /** Runs every frame, so it only touches the page when something changed. */
 function setDataset(element: HTMLElement, key: string, value: string) {
