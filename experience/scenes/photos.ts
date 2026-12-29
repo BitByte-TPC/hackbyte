@@ -97,8 +97,8 @@ export function createPhotos() {
 
     update(progress: number, time: number, dt: number) {
       z = damp(z, START - progress * ((PHOTO_COUNT - 1) * SPACING + 0.2), 6, dt);
-      camera.position.set(pointer.easedX * 0.5, pointer.easedY * 0.3, z);
-      camera.rotation.set(0, -pointer.easedX * 0.05, 0);
+      camera.position.set(pointer.swayX * 0.5, pointer.swayY * 0.3, z);
+      camera.rotation.set(0, -pointer.swayX * 0.05, 0);
 
       const next = hitTest(pointer.easedX, pointer.easedY, camera, meshes)[0]?.object ?? null;
       if (next !== hovered) {

@@ -1,5 +1,6 @@
 import { autoplay } from "./autoplay";
 import { lowerQuality } from "./core/renderer";
+import { motion } from "./core/motion";
 import { pointer } from "./core/viewport";
 import { director } from "./director";
 import { damp } from "./kit/math";
@@ -13,6 +14,8 @@ const SLOW_FRAME_MS = 27;
 const PAUSE_MS = 200;
 
 let lastFrame = 0;
+/** Drives everything that moves by itself, like noise and flicker. It stops with less motion. */
+let clock = 0;
 /** Share of recent frames that were slow. */
 let slowness = 0;
 
@@ -40,7 +43,10 @@ function frame(now: number) {
   pointer.easedX = damp(pointer.easedX, pointer.x, 9, dt);
   pointer.easedY = damp(pointer.easedY, pointer.y, 9, dt);
   watchFrameRate(frameMs, dt);
-  director.draw(now / 1000, dt);
+  if (!motion.isReduced) {
+    clock += dt;
+  }
+  director.draw(clock, dt);
 }
 
 export const startLoop = () => requestAnimationFrame(frame);

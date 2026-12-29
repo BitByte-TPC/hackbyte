@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { CHANNELS, type Channel } from "@/content/site";
 import { displayFont } from "../core/fonts";
+import { motion } from "../core/motion";
 import { sound } from "../core/sound";
 import { UV_VERTEX } from "../core/shaders";
 import { isPortrait, pointer, view } from "../core/viewport";
@@ -94,10 +95,15 @@ export function createMenu(host: Host) {
   };
 
   function open(index: number) {
-    if (chosen < 0) {
+    if (chosen >= 0) {
+      return;
+    }
+    sound.play("power");
+    if (motion.isReduced) {
+      host.openChannel(index);
+    } else {
       chosen = index;
       zoom = 0;
-      sound.play("power");
     }
   }
 
@@ -115,7 +121,7 @@ export function createMenu(host: Host) {
   }
 
   function moveCamera(dt: number) {
-    const distance = isPortrait() ? 32 : Math.max(16.7, 31 / view.aspect);
+    const distance = isPortrait() ? 38 : Math.max(20.5, 27 / view.aspect);
     let x = 0;
     let y = 0;
     let z = distance;
@@ -129,8 +135,8 @@ export function createMenu(host: Host) {
       z = mix(distance, 1.6, zoom ** 3);
     }
     camera.position.set(
-      mix(pointer.easedX * 0.8, x, approach),
-      mix(pointer.easedY * 0.4, y, approach),
+      mix(pointer.swayX * 0.8, x, approach),
+      mix(pointer.swayY * 0.4, y, approach),
       z,
     );
     camera.lookAt(x * approach, y * approach, 0);
@@ -163,7 +169,7 @@ export function createMenu(host: Host) {
     update(_progress: number, time: number, dt: number) {
       updateHover();
       const portrait = isPortrait();
-      const columns = portrait ? 2 : 5;
+      const columns = portrait ? 2 : 4;
       const rows = Math.ceil(sets.length / columns);
       sets.forEach((set, i) => {
         const { root, uniforms, tilt } = set;

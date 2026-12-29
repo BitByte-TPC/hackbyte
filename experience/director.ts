@@ -3,7 +3,7 @@ import { glass } from "./core/glass";
 import { hud } from "./core/hud";
 import { present, renderer, type Shot } from "./core/renderer";
 import { beat, sound } from "./core/sound";
-import { pointer } from "./core/viewport";
+import { pointer, view } from "./core/viewport";
 import { clamp } from "./kit/math";
 import { getScene } from "./scenes";
 import { createHandover } from "./scenes/handover";
@@ -33,23 +33,29 @@ function setSection(section: SectionId, scene: SceneId) {
   hud.setSection(section);
   hud.toast(null);
   hud.label(null);
+  hud.showPerson(null);
 }
 
 function enterScene(id: SceneId, section: SectionId) {
   if (id === "room") {
     getScene("room").setPurpose(section === "schedule" ? "schedule" : "hero");
+  } else if (id === "lanyards" && section === "mentors") {
+    getScene("lanyards").showGroup("Mentors", "chapter");
   }
   const scene: SceneModule = getScene(id);
   scene.enter?.();
 }
 
-/** The hard cut: the signal tears, the scene swaps, the picture settles. */
+/**
+ * The hard cut: the signal tears, the scene swaps, the picture settles. With no strength nobody
+ * should notice the swap.
+ */
 export function cutTo(section: SectionId, scene: SceneId, tone: Tone, strength: number) {
   if (state.section === section && state.scene === scene) {
     return;
   }
   const isPowerUp = state.scene === "boot" && scene === "room";
-  if (!isPowerUp) {
+  if (!isPowerUp && strength > 0) {
     sound.play("cut");
   }
   glass.cut(strength);
@@ -119,6 +125,9 @@ function syncPage({ current, next, progress, transition }: StoryPosition) {
   hud.setPanels(
     chapters.map(({ id }, i) => ({ section: id, offset: i === 0 ? -transition : 1 - transition })),
   );
+  if (next && current.id === "mentors") {
+    getScene("lanyards").release();
+  }
   if (current.id === "hero") {
     hud.setHeroAway(progress > 0.08);
   }
@@ -186,7 +195,7 @@ function drawOverlay({ overlay }: SceneModule) {
   }
 }
 
-/** Everything that is not the story: the first monitor, the menu, and the three pages. */
+/** Everything that is not the story: the first monitor, the menu, and the other pages. */
 function drawSingleScene(time: number, dt: number) {
   pointerShift = 0;
   let progress = 0;
@@ -195,6 +204,9 @@ function drawSingleScene(time: number, dt: number) {
   } else if (state.section === "photos") {
     progress = clamp(lenis.scroll / Math.max(1, lenis.limit));
     hud.setPhotosEnded(progress > 0.93);
+  } else if (state.section === "sponsor") {
+    progress = lenis.scroll / view.height;
+    hud.setSponsorScroll(lenis.scroll);
   }
   mainProgress = progress;
   const scene: SceneModule = getScene(state.scene);

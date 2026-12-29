@@ -306,7 +306,7 @@ export function createOuija() {
       const portrait = isPortrait();
       board.position.set(portrait ? 0 : 2.05, 0, portrait ? 1.4 : 0);
       board.scale.setScalar(portrait ? 0.455 : 0.72);
-      camera.position.set(pointer.easedX * 0.5, portrait ? 13 : 9.2, portrait ? 11.4 : 11);
+      camera.position.set(pointer.swayX * 0.5, portrait ? 13 : 9.2, portrait ? 11.4 : 11);
       camera.lookAt(0, 0, portrait ? 1.4 : -0.55);
 
       if (spelling || waiting.length) {

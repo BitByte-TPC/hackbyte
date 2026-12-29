@@ -210,20 +210,23 @@ body.autoplay .hero [data-play] {
   margin: 20px 0 28px;
 }
 
-/* Sponsors */
+/* Sponsors and mentors */
 
-.sponsors {
+.sponsors,
+.mentors {
   display: grid;
   align-content: center;
   justify-items: start;
 }
 
-.sponsors h2 {
+.sponsors h2,
+.mentors h2 {
   max-width: 420px;
   margin-left: -4px;
 }
 
-.sponsors p {
+.sponsors p,
+.mentors p {
   max-width: 320px;
   margin: 34px 0;
 }
@@ -310,19 +313,22 @@ body.autoplay .hero [data-play] {
   }
 
   .prizes,
-  .sponsors {
+  .sponsors,
+  .mentors {
     align-content: end;
     padding-bottom: 44px;
   }
 
   .prize-intro p,
-  .sponsors p {
+  .sponsors p,
+  .mentors p {
     margin: 16px 0 20px;
     font-size: 18px;
   }
 
   .prize-intro h2,
-  .sponsors h2 {
+  .sponsors h2,
+  .mentors h2 {
     font-size: var(--display-4);
   }
 
@@ -427,7 +433,8 @@ body.autoplay .hero [data-play] {
   }
 
   .prizes,
-  .sponsors {
+  .sponsors,
+  .mentors {
     padding-top: 64px;
   }
 

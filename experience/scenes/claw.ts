@@ -389,7 +389,7 @@ export function createClawMachine() {
       case "show":
         object.position.copy(getShowcase());
         object.scale.setScalar(showcaseScale);
-        object.rotation.set(0, 0.45 * Math.sin(phaseTime * 1.1) + pointer.easedX * 0.5, 0);
+        object.rotation.set(0, 0.45 * Math.sin(phaseTime * 1.1) + pointer.swayX * 0.5, 0);
         break;
       case "home": {
         const returned = smooth(0, PHASE_SECONDS.home, phaseTime);
@@ -454,10 +454,10 @@ export function createClawMachine() {
     update(_progress: number, time: number, dt: number) {
       const portrait = isPortrait();
       cabinet.position.x = portrait ? 0 : 2.05;
-      cabinet.rotation.y = portrait ? 0 : -0.2 + pointer.easedX * 0.05;
+      cabinet.rotation.y = portrait ? 0 : -0.2 + pointer.swayX * 0.05;
       camera.position.set(
-        pointer.easedX * 0.35,
-        (portrait ? 4.6 : 3.2) + pointer.easedY * 0.12,
+        pointer.swayX * 0.35,
+        (portrait ? 4.6 : 3.2) + pointer.swayY * 0.12,
         portrait ? 23 : 16.1,
       );
       camera.lookAt(0, portrait ? 1.6 : 3.12, 0);

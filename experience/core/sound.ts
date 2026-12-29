@@ -6,7 +6,7 @@
 import type { SceneId } from "../types";
 import { pickRandom } from "../kit/math";
 import { download, type Need } from "./download";
-import { prefersReducedMotion } from "./viewport";
+import { motion } from "./motion";
 
 /**
  * Every effect: how many recordings of it there are, and its volume. Things that happen over and over
@@ -82,10 +82,13 @@ const MOODS: Partial<Record<MusicScene, Mood>> = {
   boot: { ...OPEN_AIR, lowpass: 300, level: 0 },
   room: { ...OPEN_AIR, lowpass: 900, level: 0.9 },
   lid: { ...OPEN_AIR, lowpass: 9000, highpass: 240, level: 0.9 },
+  sponsor: { ...OPEN_AIR, lowpass: 9000, highpass: 240, level: 0.9 },
   ouija: { ...OPEN_AIR, lowpass: 520, level: 1.1, speed: 0.92 },
   menu: { ...OPEN_AIR, lowpass: 3000, highpass: 480, level: 0.75 },
   crew: { ...OPEN_AIR, level: 0.8 },
   photos: { ...OPEN_AIR, level: 0.8 },
+  // As if it came out of the handset.
+  phone: { ...OPEN_AIR, lowpass: 3400, highpass: 420, level: 0.9 },
   out: { ...OPEN_AIR, lowpass: 700, level: 0.9 },
 };
 
@@ -355,7 +358,7 @@ export const sound = {
     while (musicPosition >= TRACK.loopEnd) {
       musicPosition -= TRACK.loopEnd - TRACK.loopStart;
     }
-    if (context.state === "running" && !prefersReducedMotion) {
+    if (context.state === "running" && !motion.isReduced) {
       const heardAt = musicPosition - (context.outputLatency || 0) - TRACK.firstBeat;
       const phase = (((heardAt / TRACK.beatSeconds) % 1) + 1) % 1;
       const loudness = Math.min(1, level.gain.value / TRACK.level) * duck.gain.value;

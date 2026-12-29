@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "optimise-models": "node scripts/optimise-models.mjs",
     "build-previews": "node scripts/build-previews.mjs",
+    "set-photo": "node scripts/set-photo.mjs",
     "slow": "node scripts/slow-network.mjs"
   },
   "dependencies": {

@@ -168,7 +168,7 @@ export function createOut() {
     ghost.look(pointer.easedX * 0.3, 0.15);
     ghost.update(dt);
     wall.update(time, dt);
-    camera.position.set(pointer.easedX * 0.2, 1.5, portrait ? 11 : 8);
+    camera.position.set(pointer.swayX * 0.2, 1.5, portrait ? 11 : 8);
     camera.lookAt(0, 1.4, 0);
   }
 
@@ -203,8 +203,8 @@ export function createOut() {
     ghost.update(dt);
     updateLoot();
     camera.position.set(
-      pointer.easedX * 0.5,
-      (portrait ? 3.4 : 2) + pointer.easedY * 0.15,
+      pointer.swayX * 0.5,
+      (portrait ? 3.4 : 2) + pointer.swayY * 0.15,
       portrait ? 17 : 13,
     );
     camera.lookAt(0, portrait ? 1.3 : 1.75, 0);

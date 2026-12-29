@@ -173,9 +173,10 @@ export function createCrew(host: Host) {
         hud.label(null);
       }
       const portrait = isPortrait();
-      const pan = pointer.easedX * (portrait ? 5 : 1.2);
+      // On a phone the row is wider than the screen, so there the pan is the way to see everyone.
+      const pan = portrait ? pointer.easedX * 5 : pointer.swayX * 1.2;
       const distance = portrait ? 27 : Math.max(21, 36 / view.aspect);
-      camera.position.set(pan, 3.6 + pointer.easedY * 0.4, distance);
+      camera.position.set(pan, 3.6 + pointer.swayY * 0.4, distance);
       camera.lookAt(portrait ? pan : 0, portrait ? 1 : 2.55, -1.5);
       wall.update(time, dt);
     },

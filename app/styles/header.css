@@ -62,8 +62,8 @@ body[data-section="boot"] .header {
   clip-path: polygon(0 0, 36% 0, 36% 100%, 64% 100%, 64% 0, 100% 0, 100% 100%, 0 100%);
 }
 
-/* The team fits on one screen, so there is nothing to scroll. */
-body[data-page="crew"] .play-button {
+/* These fit on one screen, so there is nothing to scroll. */
+body:is([data-page="crew"], [data-page="contact"]) .play-button {
   display: none;
 }
 
@@ -118,8 +118,13 @@ body[data-page="crew"] .play-button {
   }
 }
 
+/* The switch in the menu wins over the system setting. */
 @media (prefers-reduced-motion: reduce) {
-  .sound-button[aria-pressed="true"] i {
+  body:not([data-motion="full"]) .sound-button[aria-pressed="true"] i {
     animation: none;
   }
+}
+
+body[data-motion="less"] .sound-button[aria-pressed="true"] i {
+  animation: none;
 }

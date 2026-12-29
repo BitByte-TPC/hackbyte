@@ -1,7 +1,8 @@
 /** Every listener on the page: pointer, wheel, touch, keyboard, buttons. */
-import { CREW_GROUPS, QUESTIONS } from "@/content/site";
+import { QUESTIONS } from "@/content/site";
 import { autoplay } from "./autoplay";
 import { hud } from "./core/hud";
+import { motion } from "./core/motion";
 import { sound } from "./core/sound";
 import { isCoarsePointer, pointer, toClipSpace, view } from "./core/viewport";
 import { director } from "./director";
@@ -47,12 +48,19 @@ const actions: Record<string, (value: number) => void> = {
   "drop-again": () => getScene("claw").reset(),
   prize: (index) => getScene("claw").pick(index),
   question: (index) => getScene("ouija").ask(QUESTIONS[index]),
-  "crew-group": (index) => {
-    const group = CREW_GROUPS[index] ?? null;
-    getScene("crew").showGroup(group);
-    hud.setCrewGroup(group ?? "");
-  },
+  "crew-group": navigation.showCrewGroup,
+  person: navigation.showPerson,
+  "person-close": () => getScene("lanyards").release(),
+  motion: motion.toggle,
   hit: () => getScene("out").hit(),
+};
+
+/** What lights up in 3D when the keyboard reaches its hidden twin, by the name of its data. */
+const focusable: Record<string, (index: number) => void> = {
+  channel: (index) => getScene("menu").focus(index),
+  sticker: (index) => getScene("lid").focus(index),
+  badge: (index) => getScene("lanyards").focus(index),
+  contact: (index) => getScene("phone").focus(index),
 };
 
 function listenToClicks() {
@@ -68,6 +76,8 @@ function listenToClicks() {
       event.preventDefault();
       if (link.dataset.channel) {
         getScene("menu").open(Number(link.dataset.channel));
+      } else if (link.dataset.sticker) {
+        getScene("lid").open(Number(link.dataset.sticker));
       } else {
         navigation.navigate(link.href);
       }
@@ -79,9 +89,11 @@ function listenToClicks() {
     }
   });
   addEventListener("focusin", (event) => {
-    const link = closest(event, "[data-channel]");
-    if (link) {
-      getScene("menu").focus(Number(link.dataset.channel));
+    for (const [name, focus] of Object.entries(focusable)) {
+      const element = closest(event, `[data-${name}]`);
+      if (element) {
+        focus(Number(element.dataset[name]));
+      }
     }
   });
 }
@@ -204,6 +216,7 @@ function listenToKeys() {
     }
     if (event.key === "Escape") {
       navigation.closeMenu();
+      getScene("lanyards").release();
     }
     if (closest(event, CONTROLS)) {
       return;
@@ -274,6 +287,7 @@ export function listenForPower() {
 
 export function listen() {
   sound.onChange(hud.setSoundOn);
+  motion.onChange(hud.setMotionReduced);
   listenToClicks();
   listenToPointer();
   listenToWheel();

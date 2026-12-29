@@ -16,6 +16,7 @@ export const PAGE_TITLES = {
   schedule: "All times",
   crew: "The team",
   photos: "Photos",
+  contact: "Contact us",
 } as const;
 
 /** Places inside the site. Links to them never load a new page, see experience/navigation.ts. */
@@ -23,6 +24,9 @@ export const ROUTES = {
   home: "/",
   ask: "/#ask",
   schedule: "/schedule",
+  crew: "/crew",
+  contact: "/contact",
+  sponsors: "/#sponsors",
 } as const;
 
 export const LINKS = {
@@ -34,6 +38,7 @@ export const LINKS = {
   discord: "https://discord.com/invite/NTueHjdPn8",
   x: "https://x.com/HackbyteTPC",
   linkedin: "https://www.linkedin.com/company/bitbyte-tpc",
+  map: "https://www.google.com/maps/search/?api=1&query=IIITDM+Jabalpur",
   rules: "https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md",
   musicCredit: "/credits.txt",
 } as const;
@@ -241,43 +246,6 @@ export const PRIZES: Prize[] = [
   },
 ];
 
-export type StickerTone = "mint" | "ink" | "white" | "red" | "blue" | "violet" | "acid" | "peach";
-export type StickerShape = "burst" | "notch" | "pill" | "round";
-
-export interface Sponsor {
-  name: string;
-  /** Sticker size. Bigger sponsors get bigger stickers. */
-  size: number;
-  tone: StickerTone;
-  shape: StickerShape;
-  /** Where the sticker sits on the laptop, and how far it is turned. */
-  at: [x: number, y: number, angle: number];
-}
-
-export const SPONSORS: Sponsor[] = [
-  { name: "Webdock", size: 3, tone: "mint", shape: "burst", at: [-1.55, 1.45, 0.06] },
-  { name: "GitHub", size: 2.3, tone: "ink", shape: "notch", at: [1.75, 1.75, -0.09] },
-  { name: "Logitech", size: 2.3, tone: "white", shape: "pill", at: [-2.55, -0.1, -0.12] },
-  { name: "ArmorIQ", size: 1.7, tone: "red", shape: "pill", at: [2.55, 0.72, 0.1] },
-  { name: "SpacetimeDB", size: 1.7, tone: "ink", shape: "notch", at: [0.15, -1.98, 0.05] },
-  { name: "Rovo", size: 1.6, tone: "blue", shape: "notch", at: [-3.05, 1.12, 0.16] },
-  { name: "Insforge", size: 1.6, tone: "mint", shape: "pill", at: [3.05, -0.25, -0.13] },
-  { name: "Superplane", size: 1.6, tone: "violet", shape: "notch", at: [-2.3, -1.12, 0.08] },
-  { name: "AI Square", size: 1.5, tone: "acid", shape: "notch", at: [2.5, -1.3, 0.07] },
-  { name: "HackCulture", size: 1.4, tone: "white", shape: "pill", at: [-0.2, 2.35, -0.05] },
-  {
-    name: "The Biryani Alchemy",
-    size: 1.5,
-    tone: "peach",
-    shape: "notch",
-    at: [-2.75, -2.1, -0.07],
-  },
-  { name: "Onni Pizza", size: 1.3, tone: "red", shape: "round", at: [3, 2.38, 0.14] },
-  { name: "Roll Ricks", size: 1.3, tone: "acid", shape: "pill", at: [2.75, -2.2, -0.12] },
-  { name: "Daluram", size: 1.2, tone: "white", shape: "notch", at: [-3.2, 2.3, -0.14] },
-  { name: "Haji Basheer", size: 1.3, tone: "mint", shape: "pill", at: [0.35, 1.02, 0.04] },
-];
-
 export interface Question {
   question: string;
   /** Spelled out letter by letter. YES and NO have their own spot on the board. */
@@ -381,9 +349,30 @@ export const CHANNELS: Channel[] = [
   { name: "36 hours", screen: ["36", "HOURS"], tone: "ink", href: "/#hours" },
   { name: "Prizes", screen: ["PRIZES"], tone: "red", href: "/#prizes" },
   { name: "Sponsors", screen: ["SPONSORS"], tone: "white", href: "/#sponsors" },
+  { name: "Mentors", screen: ["MENTORS"], tone: "mint", href: "/#mentors" },
   { name: "Ask the ghost", screen: ["ASK"], tone: "ink", href: "/#ask" },
   { name: "All times", screen: ["TIMES"], tone: "white", href: "/schedule" },
-  { name: "The team", screen: ["TEAM"], tone: "mint", href: "/crew" },
+  { name: "The team", screen: ["TEAM"], tone: "red", href: "/crew" },
   { name: "Photos", screen: ["PHOTOS"], tone: "ink", href: "/photos" },
+  { name: "Contact us", screen: ["CONTACT"], tone: "mint", href: "/contact" },
   { name: "Sign up", screen: ["SIGN", "UP"], tone: "red", href: "/#register" },
+];
+
+/** The keys on the phone of the contact page. */
+export interface ContactKey {
+  name: string;
+  /** What is printed on the key. */
+  key: string;
+  color: string;
+  ink: string;
+  href: string;
+}
+
+export const CONTACT_KEYS: ContactKey[] = [
+  { name: "Email us", key: "MAIL", color: "#5eea85", ink: "#0b0b10", href: LINKS.email },
+  { name: "Chat on Discord", key: "CHAT", color: "#8341f9", ink: "#fcfcfc", href: LINKS.discord },
+  { name: "Instagram", key: "INSTA", color: "#d83000", ink: "#fcfcfc", href: LINKS.instagram },
+  { name: "X", key: "X", color: "#0b0b10", ink: "#fcfcfc", href: LINKS.x },
+  { name: "LinkedIn", key: "IN", color: "#2732e5", ink: "#fcfcfc", href: LINKS.linkedin },
+  { name: "Find us on the map", key: "MAP", color: "#fec3b5", ink: "#0b0b10", href: LINKS.map },
 ];

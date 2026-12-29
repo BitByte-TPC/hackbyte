@@ -160,8 +160,13 @@
   }
 }
 
+/* The switch in the menu wins over the system setting. */
 @media (prefers-reduced-motion: reduce) {
-  .key :is(.key-body, .key-layer, .key-top) {
+  body:not([data-motion="full"]) .key :is(.key-body, .key-layer, .key-top) {
     transition-duration: 0.01s;
   }
+}
+
+body[data-motion="less"] .key :is(.key-body, .key-layer, .key-top) {
+  transition-duration: 0.01s;
 }

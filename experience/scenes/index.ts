@@ -5,12 +5,15 @@ import { createBoot } from "./boot";
 import { createClawMachine } from "./claw";
 import { createCrew } from "./crew";
 import { createHours } from "./hours";
+import { createLanyards } from "./lanyards";
 import { createLid } from "./lid";
 import { createMenu } from "./menu";
 import { createOuija } from "./ouija";
 import { createOut } from "./out";
+import { createPhone } from "./phone";
 import { createPhotos } from "./photos";
 import { createRoom } from "./room";
+import { createSponsorPage } from "./sponsor";
 import { createSwarm } from "./swarm";
 
 export interface Scenes {
@@ -20,10 +23,13 @@ export interface Scenes {
   hours: ReturnType<typeof createHours>;
   claw: ReturnType<typeof createClawMachine>;
   lid: ReturnType<typeof createLid>;
+  sponsor: ReturnType<typeof createSponsorPage>;
+  lanyards: ReturnType<typeof createLanyards>;
   ouija: ReturnType<typeof createOuija>;
   out: ReturnType<typeof createOut>;
   crew: ReturnType<typeof createCrew>;
   photos: ReturnType<typeof createPhotos>;
+  phone: ReturnType<typeof createPhone>;
   menu: ReturnType<typeof createMenu>;
 }
 
@@ -35,11 +41,14 @@ const factories: { [Id in SceneId]: () => Scenes[Id] } = {
   swarm: createSwarm,
   hours: createHours,
   claw: createClawMachine,
-  lid: createLid,
+  lid: () => createLid(host),
+  sponsor: createSponsorPage,
+  lanyards: createLanyards,
   ouija: createOuija,
   out: createOut,
   crew: () => createCrew(host),
   photos: createPhotos,
+  phone: () => createPhone(host),
   menu: () => createMenu(host),
 };
 

@@ -18,6 +18,7 @@ const REST_SECONDS: Record<ChapterId, number> = {
   hours: 0.7,
   prizes: 5,
   sponsors: 1.3,
+  mentors: 2,
   ask: 4.4,
   out: 2.6,
 };
@@ -30,8 +31,8 @@ const CUES: Partial<Record<ChapterId, [seconds: number, action: () => void][]>> 
   out: [0.4, 1.1, 1.8].map((seconds) => [seconds, () => getScene("out").hit()]),
 };
 
-/** Screens per second on the pages that scroll freely. The team fits on one screen. */
-const PAGE_SPEED = { photos: 0.4, schedule: 0.16, crew: 0 };
+/** Screens per second on the pages that scroll freely. Some fit on one screen. */
+const PAGE_SPEED = { photos: 0.4, schedule: 0.16, sponsor: 0.16, crew: 0, contact: 0 };
 
 let isPlaying = false;
 let rested = 0;
@@ -55,6 +56,8 @@ function playStory(dt: number) {
   }
   if (current < rests.length - 1) {
     steps.go(1);
+    // With less motion a step is over before the next frame could notice it.
+    rested = 0;
   } else {
     autoplay.stop();
   }

@@ -333,7 +333,7 @@ export function createSwarm() {
       const zoom =
         (1 - 0.16 * smooth(0, 1, stat.value) - 0.12 * smooth(1, 2, stat.value)) *
         (isPortrait() ? 1.72 : 1);
-      camera.position.set(pointer.easedX * 1.2, 20.6 * zoom, 16.3 * zoom);
+      camera.position.set(pointer.swayX * 1.2, 20.6 * zoom, 16.3 * zoom);
       camera.lookAt(0, 0, isPortrait() ? 1.2 : 0.7);
       floor.update(time, dt);
     },

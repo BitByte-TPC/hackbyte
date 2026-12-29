@@ -9,11 +9,10 @@ const MOVED_PAGES = {
   "/sponsors": "/#sponsors",
   "/timeline": "/schedule",
   "/live": "/schedule",
-  "/contact": "/#register",
 };
 
 /** Files in public/ keep their name when they change, so they are cached for a day, not forever. */
-const CACHED_FOLDERS = ["models", "sfx", "music", "photos", "pins", "brand"];
+const CACHED_FOLDERS = ["models", "sfx", "music", "photos", "people", "pins", "brand"];
 
 const nextConfig: NextConfig = {
   // One file less that can get lost on the way. Without its styles the page would stay blank.

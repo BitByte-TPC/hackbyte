@@ -1,6 +1,7 @@
 /** What search engines and link previews read about each page. */
 import type { Metadata } from "next";
 import { PAGE_TITLES, SITE } from "@/content/site";
+import { getSponsorPath, type Sponsor } from "@/content/sponsors";
 import shareImage from "./share-image.jpg";
 
 /**
@@ -43,6 +44,15 @@ export const homeMetadata: Metadata = {
 export const describePage = (page: keyof typeof PAGE_TITLES, description: string): Metadata => ({
   ...describe(`/${page}`, `${PAGE_TITLES[page]} | ${SITE.name}`, description),
   title: PAGE_TITLES[page],
+});
+
+export const describeSponsor = (sponsor: Sponsor): Metadata => ({
+  ...describe(
+    getSponsorPath(sponsor),
+    `${sponsor.name} | ${SITE.name}`,
+    `${sponsor.name} sponsors ${SITE.name}, the hackathon of IIITDM Jabalpur.`,
+  ),
+  title: sponsor.name,
 });
 
 /** Lets Google show the date and place of the event in its results. */

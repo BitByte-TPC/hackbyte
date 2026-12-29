@@ -4,7 +4,8 @@ import type { ScheduleDay } from "@/content/site";
 import { displayFont } from "../core/fonts";
 import { glass } from "../core/glass";
 import { sound } from "../core/sound";
-import { isPortrait, pointer, prefersReducedMotion, view } from "../core/viewport";
+import { motion } from "../core/motion";
+import { isPortrait, pointer, view } from "../core/viewport";
 import { createCanvas } from "../kit/canvasText";
 import { createGhost } from "../kit/ghost";
 import { createLedText, createLedWall } from "../kit/ledWall";
@@ -128,13 +129,13 @@ export function createRoom() {
       0.06 + mix(0, portrait ? 0.12 : -0.13, walk ** 3),
       mix(portrait ? -2 : 0, portrait ? 3.6 : 4.4, walk),
     );
-    root.rotation.y = pointer.easedX * 0.12 * (1 - walk);
+    root.rotation.y = pointer.swayX * 0.12 * (1 - walk);
 
     if (isKnocking) {
       knockOnGlass();
     } else if (ghost.clip === "knock") {
       ghost.play("idle");
-    } else if (!prefersReducedMotion && walk < 0.05) {
+    } else if (!motion.isReduced && walk < 0.05) {
       nextFidget -= dt;
       if (nextFidget < 0) {
         ghost.play(pickRandom(FIDGETS), { then: "idle" });
@@ -215,8 +216,8 @@ export function createRoom() {
       if (wallHit?.uv) {
         hover.value.copy(wallHit.uv);
       }
-      camera.position.x = pointer.easedX * 0.35;
-      camera.position.y = 1.5 + pointer.easedY * 0.12;
+      camera.position.x = pointer.swayX * 0.35;
+      camera.position.y = 1.5 + pointer.swayY * 0.12;
       camera.rotation.set(0.03, 0, 0);
       if (purpose === "hero") {
         updateHero(progress, dt);

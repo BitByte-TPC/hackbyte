@@ -1,7 +1,7 @@
 /** Smooth scrolling, and the steps that carry the visitor through the story. */
 import Lenis from "lenis";
 import { createGestureDetector } from "./core/gesture";
-import { prefersReducedMotion } from "./core/viewport";
+import { motion } from "./core/motion";
 import { easeInOutCubic } from "./kit/math";
 import { getScene } from "./scenes";
 import { scrollsInSteps } from "./state";
@@ -17,8 +17,10 @@ const SETTLE_AFTER_MS = 260;
 
 export const lenis = new Lenis({
   autoRaf: false,
-  lerp: prefersReducedMotion ? 1 : 0.11,
   virtualScroll: () => !scrollsInSteps(),
+});
+motion.onChange((isReduced) => {
+  lenis.options.lerp = isReduced ? 1 : 0.11;
 });
 lenis.stop();
 history.scrollRestoration = "manual";
@@ -44,7 +46,7 @@ function moveTo(index: number, seconds: number) {
   isParked = false;
   movesUntil = performance.now() + seconds * 1000 + 400;
   lenis.scrollTo(rests[index].y, {
-    duration: prefersReducedMotion ? 0.01 : seconds,
+    duration: motion.isReduced ? 0.01 : seconds,
     easing: easeInOutCubic,
     lock: true,
     force: true,

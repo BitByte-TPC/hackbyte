@@ -7,7 +7,8 @@
  */
 import * as THREE from "three";
 import { STOPS } from "@/content/site";
-import { isPortrait, prefersReducedMotion, view } from "../core/viewport";
+import { motion } from "../core/motion";
+import { isPortrait, view } from "../core/viewport";
 import { createGhost } from "../kit/ghost";
 import { createKeycap } from "../kit/keycap";
 import { COLORS } from "../kit/materials";
@@ -88,6 +89,7 @@ export function createHandover() {
     hours: createFaller(lateKey.root, 0.6, 0.24, 0.6),
     claw: ghostFaller,
     lid: ghostFaller,
+    lanyards: ghostFaller,
     ouija: ghostFaller,
   };
   /** Which way each one drifts: 1 is right. */
@@ -96,6 +98,7 @@ export function createHandover() {
     hours: -1,
     claw: -1,
     lid: 1,
+    lanyards: -1,
     ouija: -1,
   };
 
@@ -134,14 +137,14 @@ export function createHandover() {
       const size = restingSize + airborne ** 2 * Math.max(0, faller.sizeInAir - restingSize);
       pivot.scale.setScalar(Math.max(0.001, (size * HALF_HEIGHT) / faller.height));
 
-      const spin = prefersReducedMotion ? 0 : travelled * TAU;
+      const spin = motion.isReduced ? 0 : travelled * TAU;
       if (faller !== ghostFaller) {
         pivot.rotation.set(faller.tilt + spin, 0, -spin);
         cube.material.color.lerpColors(cubeColor, snackColor, travelled);
         return;
       }
       if (side > 0) {
-        pivot.rotation.set(0, spin, prefersReducedMotion ? 0 : airborne * 0.4);
+        pivot.rotation.set(0, spin, motion.isReduced ? 0 : airborne * 0.4);
       } else {
         pivot.rotation.set(0, 0, -spin);
       }

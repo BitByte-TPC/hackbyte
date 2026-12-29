@@ -102,6 +102,25 @@ body[data-section="schedule"]::before {
   opacity: 1;
 }
 
+/* Contact */
+
+.contact {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+}
+
+.contact h1 {
+  max-width: 420px;
+  margin: 0 0 34px -4px;
+}
+
+.contact address {
+  margin: 10px 0 34px;
+  font-size: 20px;
+  font-style: normal;
+}
+
 /* Photos */
 
 .photos h1 {
@@ -157,6 +176,20 @@ body[data-section="schedule"]::before {
     font-size: 28px;
   }
 
+  .contact {
+    align-content: end;
+    padding-bottom: 44px;
+  }
+
+  .contact h1 {
+    margin-bottom: 18px;
+  }
+
+  .contact address {
+    margin: 8px 0 22px;
+    font-size: 18px;
+  }
+
   .photos h1 {
     bottom: 104px;
   }
@@ -169,6 +202,19 @@ body[data-section="schedule"]::before {
 }
 
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .contact {
+    padding-top: 84px;
+  }
+
+  .contact h1 {
+    margin-bottom: 18px;
+  }
+
+  .contact address {
+    margin: 4px 0 18px;
+    font-size: 15px;
+  }
+
   .crew h1 {
     top: 70px;
     font-size: 37.333px;
@@ -195,6 +241,7 @@ body:not(.ready):has([data-start="schedule"]) .progress {
 }
 
 body:not(.ready):has([data-start="photos"]) .photos,
+body:not(.ready):has([data-start="contact"]) .contact,
 body:not(.ready):has([data-start="crew"]) .crew {
   color: #fff;
   visibility: visible;

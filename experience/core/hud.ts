@@ -2,6 +2,7 @@
  * The HTML around the 3D. React renders the markup once (see components/), and from then on this
  * module is the only one that changes it.
  */
+import { PROFILES, getLinkedIn, getX, type Person } from "@/content/people";
 import type { Prize, ScheduleDay, Stop } from "@/content/site";
 import type { SectionId, Tone } from "../types";
 import { view } from "./viewport";
@@ -20,6 +21,7 @@ const elements = {
   menuLabel: byId("menu-label"),
   menuButton: byId("menu-button"),
   soundButton: byId("sound-button"),
+  motionButton: byId("motion-button"),
   stopTime: byId("stop-time"),
   stopTitle: byId("stop-title"),
   stopPlace: byId("stop-place"),
@@ -34,6 +36,11 @@ const elements = {
   hero: byId("hero"),
   finale: byId("register"),
   photos: byId("photos"),
+  crew: byId("crew"),
+  person: byId("person"),
+  personName: byId("person-name"),
+  personLinkedIn: byId<HTMLAnchorElement>("person-linkedin"),
+  personX: byId<HTMLAnchorElement>("person-x"),
   label: byId("label"),
   toast: byId("toast"),
   progress: byId("progress"),
@@ -43,6 +50,7 @@ const stats = [...document.querySelectorAll<HTMLElement>("[data-stat]")];
 const playButtons = [...document.querySelectorAll<HTMLElement>("[data-play]")];
 const questionButtons = [...document.querySelectorAll<HTMLElement>("[data-question]")];
 const crewTabs = [...document.querySelectorAll<HTMLElement>("[data-crew-group]")];
+const sponsorPages = [...document.querySelectorAll<HTMLElement>("[data-sponsor]")];
 const days = [...document.querySelectorAll<HTMLElement>("[data-day]")];
 // Only the text panels. The body has a data-section too, and moving it would unpin the 3D canvas.
 const panels = [...document.querySelectorAll<HTMLElement>(".panel[data-section]")];
@@ -61,6 +69,8 @@ export interface PanelPosition {
 }
 
 let shownPanels = "";
+/** The button that opened the card of a person, so the keyboard can go back to it. */
+let personOpener: HTMLElement | null = null;
 
 export const hud = {
   /** The 3D has replaced the still picture of the monitor, and it can be turned on. */
@@ -140,6 +150,11 @@ export const hud = {
     elements.soundButton.setAttribute("aria-pressed", String(on));
   },
 
+  setMotionReduced(isReduced: boolean) {
+    body.dataset.motion = isReduced ? "less" : "full";
+    elements.motionButton.setAttribute("aria-pressed", String(isReduced));
+  },
+
   setAutoplay(on: boolean) {
     body.classList.toggle("autoplay", on);
     for (const button of playButtons) {
@@ -147,10 +162,55 @@ export const hud = {
     }
   },
 
-  setCrewGroup(group: string) {
+  setCrewGroup(group: string, tone: Tone) {
+    elements.crew.dataset.tone = tone;
     for (const tab of crewTabs) {
       tab.setAttribute("aria-pressed", String(tab.dataset.crewGroup === group));
     }
+  },
+
+  /** The page of one sponsor, and the colour behind it. */
+  setSponsor(sponsor: { slug: string; color: string } | null) {
+    for (const page of sponsorPages) {
+      page.classList.toggle("on", page.dataset.sponsor === sponsor?.slug);
+    }
+    if (sponsor) {
+      body.style.setProperty("--sponsor-color", sponsor.color);
+    }
+  },
+
+  /** A sticker is on its way to the camera, so the text of the laptop gets out of the way. */
+  setPeeling(isPeeling: boolean) {
+    body.classList.toggle("peeling", isPeeling);
+  },
+
+  setSponsorScroll(pixels: number) {
+    body.style.setProperty("--gone", `${pixels}px`);
+  },
+
+  /** Who is on the badge that was pulled closer, and where to find them. */
+  showPerson(person: Person | null) {
+    if (!person && elements.person.contains(document.activeElement)) {
+      personOpener?.focus();
+    }
+    body.classList.toggle("has-person", Boolean(person));
+    elements.person.hidden = !person;
+    if (person) {
+      const profile = PROFILES[person.name];
+      const x = profile && getX(profile);
+      elements.personName.textContent = person.name;
+      elements.personLinkedIn.hidden = !profile;
+      elements.personLinkedIn.href = profile ? getLinkedIn(profile) : "";
+      elements.personX.hidden = !x;
+      elements.personX.href = x ?? "";
+    }
+  },
+
+  /** Only for the keyboard. A click on a badge leaves the focus where it was. */
+  focusPerson() {
+    const { activeElement } = document;
+    personOpener = activeElement instanceof HTMLElement ? activeElement : null;
+    elements.personLinkedIn.focus();
   },
 
   /** The last day of the schedule whose heading has passed the middle of the screen. */

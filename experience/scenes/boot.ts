@@ -7,7 +7,8 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { renderer } from "../core/renderer";
 import { HASH } from "../core/shaders";
 import { sound } from "../core/sound";
-import { isPortrait, pointer, prefersReducedMotion, view } from "../core/viewport";
+import { motion } from "../core/motion";
+import { isPortrait, pointer, view } from "../core/viewport";
 import { createPin } from "../kit/badges";
 import { COLORS } from "../kit/materials";
 import { damp, mix } from "../kit/math";
@@ -19,7 +20,7 @@ import type { Host, SceneModule } from "../types";
 const STATIC_AT = 0.2;
 /** How far the power up is when the camera starts to fly into the screen. */
 const DIVE_AT = 0.34;
-const POWER_ON_SECONDS = prefersReducedMotion ? 0.5 : 2.6;
+const getPowerOnSeconds = () => (motion.isReduced ? 0.5 : 2.6);
 const SCREEN_ASPECT = 1.31;
 const ROOM_FOV = 30;
 const KNOCK_DELAYS_MS = [0, 190, 380];
@@ -228,14 +229,14 @@ export function createBoot(host: Host, getRoom: () => SceneModule | null) {
           room = getRoom();
           room?.enter?.();
         }
-        elapsed += dt / POWER_ON_SECONDS;
+        elapsed += dt / getPowerOnSeconds();
         if (!room) {
           elapsed = Math.min(elapsed, STATIC_AT);
         }
         zoom = Math.max(0, (elapsed - DIVE_AT) / (1 - DIVE_AT)) ** 3;
         if (elapsed >= DIVE_AT && !isDiving) {
           isDiving = true;
-          if (!prefersReducedMotion) {
+          if (!motion.isReduced) {
             sound.play("dive");
           }
         }
@@ -251,8 +252,8 @@ export function createBoot(host: Host, getRoom: () => SceneModule | null) {
 
       const distance = isPortrait() ? 17 : 9.5;
       camera.position.set(
-        mix(pointer.easedX * 0.55, 0, zoom),
-        mix(0.5 + pointer.easedY * 0.25, 0.1, zoom),
+        mix(pointer.swayX * 0.55, 0, zoom),
+        mix(0.5 + pointer.swayY * 0.25, 0.1, zoom),
         mix(distance, 0.95, zoom),
       );
       camera.lookAt(0, mix(isPortrait() ? -0.6 : -0.12, 0.1, zoom), 0);

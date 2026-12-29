@@ -5,7 +5,9 @@ import { Chapters } from "@/components/Chapters";
 import { Experience } from "@/components/Experience";
 import { Fallback } from "@/components/Fallback";
 import { Header } from "@/components/Header";
-import { Crew, Menu, Photos, Schedule } from "@/components/Pages";
+import { Contact, Crew, Menu, Photos, Schedule } from "@/components/Pages";
+import { PersonCard } from "@/components/Person";
+import { SponsorPages } from "@/components/SponsorPages";
 import { EarlyScript } from "@/components/EarlyScript";
 import { ROUTES, SITE } from "@/content/site";
 import { ORIGIN } from "./metadata";
@@ -46,7 +48,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Schedule />
           <Crew />
           <Photos />
+          <Contact />
+          <SponsorPages />
         </main>
+        <PersonCard />
         <Menu />
         <div id="label" className="label" aria-hidden="true" />
         <div id="toast" className="toast" role="status" />

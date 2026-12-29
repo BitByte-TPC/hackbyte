@@ -7,7 +7,16 @@ import { getHandover, isOnScreen } from "./director";
 import { loadAssets } from "./kit/assets";
 import { layout } from "./layout";
 import { startLoop } from "./loop";
-import { isGreeting, openChannel, powerOn, show, showMoment, startStory } from "./navigation";
+import {
+  isGreeting,
+  openChannel,
+  openSponsor,
+  powerOn,
+  show,
+  showMoment,
+  startStory,
+  visit,
+} from "./navigation";
 import { connectHost, getScene } from "./scenes";
 import { state } from "./state";
 import type { SceneId, SceneModule } from "./types";
@@ -16,7 +25,19 @@ import type { SceneId, SceneModule } from "./types";
  * In the order a visitor can reach them. The photos are not here because they would nearly double
  * the download. They start to load when the menu opens.
  */
-const LATER_SCENES: SceneId[] = ["swarm", "hours", "claw", "lid", "ouija", "out", "menu", "crew"];
+const LATER_SCENES: SceneId[] = [
+  "swarm",
+  "hours",
+  "claw",
+  "lid",
+  "sponsor",
+  "lanyards",
+  "ouija",
+  "out",
+  "menu",
+  "crew",
+  "phone",
+];
 
 const wait = (milliseconds: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
@@ -65,6 +86,8 @@ export async function startExperience() {
     powerOn,
     startStory,
     openChannel,
+    openSponsor,
+    visit,
   });
   layout();
   const url = new URL(location.href);

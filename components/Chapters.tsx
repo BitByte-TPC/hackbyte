@@ -1,7 +1,9 @@
 /** The text of the home page, one panel per chapter in experience/story.ts. */
 import { LINKS, PRIZES, QUESTIONS, ROUTES, STATS, STOPS } from "@/content/site";
+import { SPONSORS, getSponsorPath } from "@/content/sponsors";
 import { Key } from "./Key";
 import { Panel } from "./Panel";
+import { BadgeButtons } from "./Person";
 import { RupeeSign } from "./RupeeSign";
 import { SignUpKey } from "./SignUpKey";
 
@@ -102,10 +104,33 @@ function Sponsors() {
   return (
     <Panel section="sponsors" id="sponsors" tone="light">
       <h2>Our sponsors</h2>
-      <p>They pay. You eat.</p>
+      <p>They pay. You eat. Peel one off.</p>
       <Key href={LINKS.sponsor} tone="ink">
         Sponsor us
       </Key>
+      {/* The stickers are in 3D. These links are their keyboard and reader version. */}
+      <ul className="hidden-links">
+        {SPONSORS.map((sponsor, i) => (
+          <li key={sponsor.slug}>
+            <a className="visually-hidden" href={getSponsorPath(sponsor)} data-sticker={i}>
+              {sponsor.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+function Mentors() {
+  return (
+    <Panel section="mentors" id="mentors">
+      <h2>Mentors</h2>
+      <p>Stuck at 3 am? Ask one of them.</p>
+      <Key href={ROUTES.crew} tone="white">
+        Meet the team
+      </Key>
+      <BadgeButtons group="Mentors" />
     </Panel>
   );
 }
@@ -138,6 +163,7 @@ function Ask() {
 }
 
 const FOOTER_LINKS = [
+  { label: "Contact us", href: ROUTES.contact },
   { label: "Email", href: LINKS.email },
   { label: "Instagram", href: LINKS.instagram },
   { label: "Discord", href: LINKS.discord },
@@ -183,6 +209,7 @@ export function Chapters() {
       <Hours />
       <Prizes />
       <Sponsors />
+      <Mentors />
       <Ask />
       <Finale />
     </>

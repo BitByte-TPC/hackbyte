@@ -15,8 +15,10 @@ function getTrackHeight() {
     case "photos":
       return view.height * PHOTO_SCREENS;
     case "crew":
+    case "contact":
       return view.height;
     case "schedule":
+    case "sponsor":
       return 0;
   }
 }

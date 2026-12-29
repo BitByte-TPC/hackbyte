@@ -1,6 +1,6 @@
 /** Everything that can happen to the picture as a whole. The numbers fade out on their own. */
 import { crtPass } from "./postprocessing";
-import { prefersReducedMotion } from "./viewport";
+import { motion } from "./motion";
 
 const CUT_SECONDS = 0.32;
 
@@ -11,11 +11,11 @@ let flash = 0;
 export const glass = {
   /** Tears the signal, for a hard cut between two scenes. */
   cut(strength: number) {
-    uniforms.cut.value = prefersReducedMotion ? 0 : strength;
+    uniforms.cut.value = motion.isReduced ? 0 : strength;
   },
 
   shake() {
-    uniforms.shake.value = prefersReducedMotion ? 0 : 1;
+    uniforms.shake.value = motion.isReduced ? 0 : 1;
   },
 
   /** Sends ripples out from a point on the glass, 0 to 1 from the bottom left. */
@@ -26,7 +26,7 @@ export const glass = {
 
   /** A camera flash over the whole page. */
   flash(strength: number) {
-    if (!prefersReducedMotion) {
+    if (!motion.isReduced) {
       flash = strength;
     }
   },

@@ -290,8 +290,8 @@ export function createHours() {
       focus.x = damp(focus.x, position.x, 14, dt);
       focus.z = damp(focus.z, position.z, 14, dt);
       camera.position.set(
-        focus.x + pointer.easedX * 0.5 + (portrait ? 0 : -1.5),
-        (portrait ? 4.4 : 3.3) + pointer.easedY * 0.3,
+        focus.x + pointer.swayX * 0.5 + (portrait ? 0 : -1.5),
+        (portrait ? 4.4 : 3.3) + pointer.swayY * 0.3,
         focus.z + (portrait ? 10.5 : 7.4),
       );
       camera.lookAt(focus.x + (portrait ? 0 : -1.7), portrait ? 0.75 : 1.64, focus.z - 3);

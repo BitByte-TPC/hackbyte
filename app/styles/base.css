@@ -162,7 +162,8 @@ button {
   white-space: nowrap;
 }
 
-button.visually-hidden:focus-visible {
+/* A focused badge lights up in 3D instead. */
+button.visually-hidden:not([data-badge]):focus-visible {
   bottom: 60px;
   left: 50%;
   width: auto;

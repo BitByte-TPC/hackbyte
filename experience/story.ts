@@ -34,6 +34,7 @@ export const CHAPTERS: Chapter[] = [
   },
   { id: "prizes", scene: "claw", hash: "prizes", tone: "dark", hold: 0, rests: [0] },
   { id: "sponsors", scene: "lid", hash: "sponsors", tone: "light", hold: 0, rests: [0] },
+  { id: "mentors", scene: "lanyards", hash: "mentors", tone: "dark", hold: 0, rests: [0] },
   { id: "ask", scene: "ouija", hash: "ask", tone: "dark", hold: 0, rests: [0] },
   { id: "out", scene: "out", hash: "register", tone: "dark", hold: 0, rests: [0] },
 ];
