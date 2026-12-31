@@ -149,7 +149,7 @@ function createControls(cabinet: THREE.Group) {
 
 function createBalls(random: () => number) {
   const mesh = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(0.17, 20, 14),
+    new THREE.SphereGeometry(0.17, 12, 8),
     new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1 }),
     BALL_COUNT,
   );

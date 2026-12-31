@@ -21,7 +21,7 @@ export function createGestureDetector() {
   /**
    * @param delta scroll distance of this event
    * @param stamp the event's own time in milliseconds
-   * @param canStep the page is resting, so a step may start now
+   * @param canStep a new push can be accepted now, including a late follow-up
    * @returns true when a new gesture starts
    */
   return (delta: number, stamp: number, canStep: boolean) => {
@@ -59,5 +59,31 @@ export function createGestureDetector() {
     floor = level;
     rising = 0;
     return true;
+  };
+}
+
+type Direction = 1 | -1;
+
+/** A single fresh push can survive the last part of a step and its cooldown. */
+export function createStepBuffer() {
+  let pending: Direction | null = null;
+  let expires = 0;
+  const canQueue = (now: number, end: number) => now >= end - 220;
+  return {
+    canQueue,
+    clear() {
+      pending = null;
+    },
+    offer(direction: Direction, now: number, end: number) {
+      if (canQueue(now, end)) {
+        pending = direction;
+        expires = now + 450;
+      }
+    },
+    take(now: number) {
+      const result = now <= expires ? pending : null;
+      pending = null;
+      return result;
+    },
   };
 }

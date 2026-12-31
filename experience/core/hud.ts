@@ -51,6 +51,8 @@ const playButtons = [...document.querySelectorAll<HTMLElement>("[data-play]")];
 const questionButtons = [...document.querySelectorAll<HTMLElement>("[data-question]")];
 const crewTabs = [...document.querySelectorAll<HTMLElement>("[data-crew-group]")];
 const sponsorPages = [...document.querySelectorAll<HTMLElement>("[data-sponsor]")];
+const shelfPage = document.querySelector<HTMLElement>(".shelf-page")!;
+let scrollingText = shelfPage;
 const sponsorBackKeys = [...document.querySelectorAll<HTMLAnchorElement>("[data-sponsor-back]")];
 /** In the order of their numbers. On the page they are grouped by tier. */
 const cartridges = [...document.querySelectorAll<HTMLElement>("[data-cartridge]")].sort(
@@ -76,6 +78,18 @@ export interface PanelPosition {
 let shownPanels = "";
 /** The button that opened the card of a person, so the keyboard can go back to it. */
 let personOpener: HTMLElement | null = null;
+
+// The shelf links and schedule days scroll with the document. Measure in document
+// coordinates so a scroll needs only one offset, even while Lenis is easing.
+let shelfBoxes: { box: DOMRect; top: number }[] | undefined;
+let dayTops: number[] | undefined;
+let labelSize: { width: number; height: number } | undefined;
+function invalidateMeasurements() {
+  shelfBoxes = dayTops = labelSize = undefined;
+}
+const sizes = new ResizeObserver(invalidateMeasurements);
+for (const element of [...days, ...cartridges]) sizes.observe(element);
+document.fonts.addEventListener("loadingdone", invalidateMeasurements);
 
 export const hud = {
   /** The 3D has replaced the still picture of the monitor, and it can be turned on. */
@@ -143,6 +157,7 @@ export const hud = {
 
   /** How far the page can scroll. The 3D canvas itself never moves. */
   setTrackHeight(pixels: number) {
+    invalidateMeasurements();
     elements.track.style.height = `${pixels}px`;
   },
 
@@ -175,8 +190,11 @@ export const hud = {
 
   /** The page of one sponsor, and the colour behind it. */
   setSponsor(sponsor: { slug: string; color: string } | null) {
+    scrollingText = shelfPage;
     for (const page of sponsorPages) {
-      page.classList.toggle("on", page.dataset.sponsor === sponsor?.slug);
+      const active = page.dataset.sponsor === sponsor?.slug;
+      page.classList.toggle("on", active);
+      if (active) scrollingText = page;
     }
     if (sponsor) {
       body.style.setProperty("--sponsor-color", sponsor.color);
@@ -191,7 +209,17 @@ export const hud = {
   },
 
   /** Where each cartridge belongs on screen. The styles lay them out, the 3D follows. */
-  getCartridgeBoxes: () => cartridges.map((cartridge) => cartridge.getBoundingClientRect()),
+  getCartridgeBoxes() {
+    const scroll = window.scrollY;
+    shelfBoxes ??= cartridges.map((cartridge) => {
+      const box = cartridge.getBoundingClientRect();
+      return { box, top: box.y + scroll };
+    });
+    return shelfBoxes.map(({ box, top }) => {
+      box.y = top - scroll;
+      return box;
+    });
+  },
 
   /** A sticker is on its way to the camera, so the text of the laptop gets out of the way. */
   setPeeling(isPeeling: boolean) {
@@ -199,7 +227,7 @@ export const hud = {
   },
 
   setTextScroll(pixels: number) {
-    body.style.setProperty("--gone", `${pixels}px`);
+    scrollingText.style.setProperty("--gone", `${pixels}px`);
   },
 
   /** Who is on the badge that was pulled closer, and where to find them. */
@@ -230,8 +258,10 @@ export const hud = {
 
   /** The last day of the schedule whose heading has passed the middle of the screen. */
   getCurrentDay() {
-    const passed = days.findLast((day) => day.getBoundingClientRect().top < view.height * 0.55);
-    return (passed ?? days[0]).dataset.day as ScheduleDay["id"];
+    const scroll = window.scrollY;
+    dayTops ??= days.map((day) => day.getBoundingClientRect().top + scroll);
+    const index = dayTops.findLastIndex((top) => top < scroll + view.height * 0.55);
+    return days[Math.max(0, index)].dataset.day as ScheduleDay["id"];
   },
 
   setHot(hot: boolean) {
@@ -284,7 +314,7 @@ export const hud = {
   /** One line in large type, for whatever the pointer is on. */
   toast(message: string | null) {
     elements.toast.classList.toggle("on", Boolean(message));
-    if (message) {
+    if (message && elements.toast.textContent !== message) {
       elements.toast.textContent = message;
     }
   },
@@ -296,10 +326,14 @@ export const hud = {
     if (!text) {
       return;
     }
-    label.textContent = text;
-    const left = ((x + 1) / 2) * view.width - label.offsetWidth / 2;
-    const top = ((1 - y) / 2) * view.height - label.offsetHeight - 6;
-    const maxLeft = view.width - label.offsetWidth - 12;
+    if (label.textContent !== text) {
+      label.textContent = text;
+      labelSize = undefined;
+    }
+    labelSize ??= { width: label.offsetWidth, height: label.offsetHeight };
+    const left = ((x + 1) / 2) * view.width - labelSize.width / 2;
+    const top = ((1 - y) / 2) * view.height - labelSize.height - 6;
+    const maxLeft = view.width - labelSize.width - 12;
     label.style.transform = `translate(${Math.min(maxLeft, Math.max(12, left))}px, ${top}px)`;
   },
 };

@@ -62,6 +62,8 @@ function createFieldGeometry() {
       level(0.335, 0.11, 0.59),
     ],
     0.03,
+    // Only the unlabelled background keys use this mesh. Keep the five stops at full detail.
+    { cornerSteps: 2, dishRings: 3 },
   ).rotateX(-Math.PI / 2);
 }
 

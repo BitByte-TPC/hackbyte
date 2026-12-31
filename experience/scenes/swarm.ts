@@ -8,12 +8,13 @@ import { STATS } from "@/content/site";
 import { displayFont } from "../core/fonts";
 import { hud } from "../core/hud";
 import { sound } from "../core/sound";
-import { isCoarsePointer, isPortrait, pointer } from "../core/viewport";
+import { isCoarsePointer, isPortrait, pointer, view } from "../core/viewport";
 import { createCanvas } from "../kit/canvasText";
 import { createLedWall } from "../kit/ledWall";
 import { damp, smooth } from "../kit/math";
 import { addSun, createCamera, createStage, hitTest, rayFrom } from "../kit/stage";
 import type { Anchor } from "../types";
+import { swarmCount } from "./swarmCount";
 
 type Point = [x: number, y: number];
 
@@ -202,7 +203,7 @@ export function createSwarm() {
     return mesh;
   }
 
-  addInstances(
+  const caps = addInstances(
     createCapGeometry(),
     new THREE.MeshStandardMaterial({ color: "#f4f6f8", roughness: 0.38 }),
     (shader) => {
@@ -321,6 +322,8 @@ export function createSwarm() {
       const { stat } = uniforms;
       const step = dt / SECONDS_BETWEEN_STATS;
       stat.value += THREE.MathUtils.clamp(target - stat.value, -step, step);
+      caps.count = shadows.count = swarmCount(stat.value, view.aspect, COUNT, GOT_IN, BUILT);
+
       if (target !== shownStat) {
         shownStat = target;
         hud.showStat(target);

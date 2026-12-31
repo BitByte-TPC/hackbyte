@@ -1,7 +1,7 @@
 /**
  * One audio graph. Effects go straight to the master bus. The music passes two filters first, so
- * each scene can change how it is heard. Nothing loads until someone turns the monitor on, and a
- * choice to mute is remembered.
+ * each scene can change how it is heard. Only the opening effects load before power-on. A choice
+ * to mute is remembered.
  */
 import type { SceneId } from "../types";
 import { pickRandom } from "../kit/math";
@@ -254,9 +254,15 @@ export const sound = {
         }
       });
     }
-    // Opening the speakers takes a moment. Done as the press starts, it is over when the press ends.
-    const openSpeakers = () => (graph ??= buildGraph());
-    addEventListener("pointerdown", openSpeakers, { once: true, passive: true });
+    // Creating the device can block the first key or tap for hundreds of ms.
+    // Do it during boot compilation; playback still needs the visitor's gesture.
+    try {
+      graph = buildGraph();
+      void graph.context.suspend();
+    } catch {
+      // Some browsers require a user gesture even to construct the context.
+      // setEnabled will try again on the press.
+    }
   },
 
   /** The monitor is on: start with sound, unless this visitor muted the site before. */

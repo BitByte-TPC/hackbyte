@@ -168,8 +168,10 @@ export const crtPass = createPass(
         texture2D(source, at - split).b
       );
 
-      vec3 bloom = texture2D(glowNear, uv).rgb * 0.42 + texture2D(glowFar, uv).rgb * 0.5;
-      colour = 1.0 - (1.0 - clamp(colour, 0.0, 1.0)) * (1.0 - clamp(bloom * glow, 0.0, 1.0));
+      if (glow > 0.0) {
+        vec3 bloom = texture2D(glowNear, uv).rgb * 0.42 + texture2D(glowFar, uv).rgb * 0.5;
+        colour = 1.0 - (1.0 - clamp(colour, 0.0, 1.0)) * (1.0 - clamp(bloom * glow, 0.0, 1.0));
+      }
       colour = linearToSrgb(colour);
 
       vec2 gap = smoothstep(0.27, 0.5, abs(fract(pixel) - 0.5));

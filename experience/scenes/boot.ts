@@ -88,6 +88,7 @@ export function createBoot(host: Host, getRoom: () => SceneModule | null) {
 
   const picture = new THREE.WebGLRenderTarget(1024, 782, {
     samples: 2,
+    resolveDepthBuffer: false,
     type: THREE.HalfFloatType,
   });
   const uniforms = {
@@ -119,7 +120,9 @@ export function createBoot(host: Host, getRoom: () => SceneModule | null) {
   duck.rotation.set(-0.12, -0.4, 0);
   scene.add(desk, mug, duck);
 
-  addSun(scene, { color: "#cfe0ff", intensity: 0.55, from: [-5, 6, 4], shadowArea: 5 });
+  const sun = addSun(scene, { color: "#cfe0ff", intensity: 0.55, from: [-5, 6, 4], shadowArea: 5 });
+  sun.shadow.autoUpdate = false;
+  sun.shadow.needsUpdate = true;
   addSun(scene, { color: COLORS.mint, intensity: 0.5, from: [6, 2, -4] });
   const screenLight = addPointLight(scene, "#e8fff0", [0, 9, 1.4], [0, 0.1, 1.6]);
   const standbyLight = addPointLight(scene, "#ff3a10", [0.5, 1.4, 2], [0.98, -0.92, 0.55]);
@@ -215,6 +218,8 @@ export function createBoot(host: Host, getRoom: () => SceneModule | null) {
         nextKnock = 4.6;
         knockFromInside();
       }
+      // Only a knock moves a caster. Include the frame that returns it to rest.
+      if (jolt > 0) sun.shadow.needsUpdate = true;
       jolt = Math.max(0, jolt - dt * 7);
       monitor.root.rotation.z = Math.sin(time * 70) * jolt * 0.006;
       monitor.root.position.y = jolt * 0.012;

@@ -39,11 +39,15 @@ export interface Level {
 const DISH_RINGS = 7;
 
 /** Joins the levels from back to front and closes the last one. `dish` hollows out that face. */
-export function createLoft(levels: Level[], dish = 0) {
+export function createLoft(
+  levels: Level[],
+  dish = 0,
+  { cornerSteps = 6, dishRings = DISH_RINGS } = {},
+) {
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
-  const ringSize = roundedRectangle(1, 1, 0.1).length;
+  const ringSize = roundedRectangle(1, 1, 0.1, cornerSteps).length;
 
   const joinRings = (from: number, to: number) => {
     for (let i = 0; i < ringSize; i++) {
@@ -53,7 +57,7 @@ export function createLoft(levels: Level[], dish = 0) {
   };
 
   levels.forEach(({ z, halfWidth, halfHeight, radius, offsetY = 0 }, i) => {
-    for (const [x, y] of roundedRectangle(halfWidth, halfHeight, radius)) {
+    for (const [x, y] of roundedRectangle(halfWidth, halfHeight, radius, cornerSteps)) {
       positions.push(x, y + offsetY, z);
       uvs.push(0.5 + x / 2, 0.5 + y / 2);
     }
@@ -64,13 +68,14 @@ export function createLoft(levels: Level[], dish = 0) {
 
   const top = levels[levels.length - 1];
   let previous = (levels.length - 1) * ringSize;
-  for (let ring = 1; ring < DISH_RINGS; ring++) {
-    const scale = 1 - ring / DISH_RINGS;
+  for (let ring = 1; ring < dishRings; ring++) {
+    const scale = 1 - ring / dishRings;
     const start = positions.length / 3;
     const points = roundedRectangle(
       top.halfWidth * scale,
       top.halfHeight * scale,
       top.radius * scale,
+      cornerSteps,
     );
     for (const [x, y] of points) {
       positions.push(x, y + (top.offsetY ?? 0), top.z - dish * (1 - scale * scale));

@@ -122,10 +122,17 @@ export const createStickerCamera = () => createCamera(FOV, [0, 0, CAMERA_Z], [0,
 
 export type Sticker = ReturnType<typeof createSticker>;
 
+// The print is identical on the lid and the sponsor page. Only the mesh and
+// peel uniforms animate independently.
+const prints = new Map<string, THREE.CanvasTexture>();
+
 export function createSticker(sponsor: Sponsor) {
-  const drawing = drawSticker(sponsor);
-  const map = createCanvasTexture(drawing);
-  const { width, height } = drawing.canvas;
+  let map = prints.get(sponsor.slug);
+  if (!map) {
+    map = createCanvasTexture(drawSticker(sponsor));
+    prints.set(sponsor.slug, map);
+  }
+  const { width, height } = map.image;
   const scale = (sponsor.size * 0.63) / Math.sqrt(width * height);
   const size = new THREE.Vector2(width * scale, height * scale);
 

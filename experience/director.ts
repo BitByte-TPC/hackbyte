@@ -22,6 +22,7 @@ let pointerShift = 0;
 
 export const getHandover = () => (handover ??= createHandover());
 export const isOnScreen = (scene: SceneId) => onScreen.includes(scene);
+export const isTransitioning = () => onScreen.length > 1;
 
 /** The last chapter turns light once the glass is gone. */
 const getTone = ({ id, tone }: Chapter): Tone =>
@@ -206,11 +207,13 @@ function drawSingleScene(time: number, dt: number) {
     hud.setPhotosEnded(progress > 0.93);
   } else if (state.section === "sponsor" || state.section === "shelf") {
     progress = lenis.scroll / view.height;
-    hud.setTextScroll(lenis.scroll);
   }
   mainProgress = progress;
   const scene: SceneModule = getScene(state.scene);
   scene.update(progress, time, dt, 1);
+  if (state.section === "sponsor" || state.section === "shelf") {
+    hud.setTextScroll(lenis.scroll);
+  }
   present(scene);
 }
 
