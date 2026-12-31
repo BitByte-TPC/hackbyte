@@ -308,6 +308,7 @@ Think of **a good toy photographed in a dark studio**: smooth, heavy, a little g
 - Things are thick and a little too big, like toys.
 - One main light from the top left at the front, one coloured light from behind on the right.
 - Real shadows on the floor or wall behind. Nothing floats without a reason.
+  Use one shadow-casting sun per scene. Dynamic suns share a 2048 × 2048 target, redrawn before each scene. A cached shadow like the monitor's needs its own target.
 - No textures of dirt, wood or scratches. Pictures are only used for photos, logos and printed pins.
 
 ### Materials
@@ -564,13 +565,13 @@ First ask whether it can be a line in "Ask the ghost". If it has to be a page, c
 2. `experience/types.ts`: add it to `PageId`, and its scene to `SceneId`.
 3. `components/Pages.tsx`: write the text. Then put it in `app/layout.tsx` with the others.
 4. `app/<name>/page.tsx`: the title and description for search engines.
-5. `experience/scenes/<name>.ts`: the scene. Add it to `scenes/index.ts`, and to `LATER_SCENES` in `experience/index.ts`.
+5. `experience/scenes/<name>.ts`: the scene. Add it to `scenes/index.ts`. If the menu leads there, check `likelyScenes` in `experience/warmup.ts`.
 6. `experience/navigation.ts`: add its scene and tone to `PAGES`.
 7. `experience/layout.ts` for its height, and `PAGE_SPEED` in `experience/autoplay.ts`.
 8. `app/styles/`: styles for the four window sizes, and for `body:not(.ready)`, when the 3D is not there yet.
 9. `CHANNELS`, so people can find it.
 
-Run `npm run typecheck` after step 2. It lists most of the files that still need the new page. It does not notice when you forget the text, the styles, `LATER_SCENES` or the menu.
+Run `npm run typecheck` after step 2. It lists most of the files that still need the new page. It does not notice when you forget the text, the styles, the warmup or the menu.
 
 ### Add a sound
 

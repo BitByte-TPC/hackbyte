@@ -1,6 +1,6 @@
 /** Smooth scrolling, and the steps that carry the visitor through the story. */
 import Lenis from "lenis";
-import { createGestureDetector } from "./core/gesture";
+import { createGestureDetector, createStepBuffer } from "./core/gesture";
 import { motion } from "./core/motion";
 import { easeInOutCubic } from "./kit/math";
 import { getScene } from "./scenes";
@@ -25,7 +25,8 @@ motion.onChange((isReduced) => {
 lenis.stop();
 history.scrollRestoration = "manual";
 
-const isNewGesture = createGestureDetector();
+let isNewGesture = createGestureDetector();
+const buffer = createStepBuffer();
 let isMoving = false;
 let movesUntil = 0;
 let readyAt = 0;
@@ -35,7 +36,7 @@ let stillAt = 0;
 let stillSince = 0;
 
 export function jumpTo(y: number, { park = false } = {}) {
-  isMoving = false;
+  steps.cancel();
   isParked = park;
   lenis.scrollTo(y, { immediate: true, force: true });
   scrollTo(0, y);
@@ -44,9 +45,10 @@ export function jumpTo(y: number, { park = false } = {}) {
 function moveTo(index: number, seconds: number) {
   isMoving = true;
   isParked = false;
-  movesUntil = performance.now() + seconds * 1000 + 400;
+  const duration = motion.isReduced ? 0.01 : seconds;
+  movesUntil = performance.now() + duration * 1000;
   lenis.scrollTo(rests[index].y, {
-    duration: motion.isReduced ? 0.01 : seconds,
+    duration,
     easing: easeInOutCubic,
     lock: true,
     force: true,
@@ -72,11 +74,27 @@ export const steps = {
 
   getCurrent: () => findNearestRest(lenis.scroll),
 
-  go(direction: 1 | -1) {
+  clearPending() {
+    buffer.clear();
+    isNewGesture = createGestureDetector();
+  },
+
+  cancel() {
+    steps.clearPending();
+    isMoving = false;
+    movesUntil = readyAt = 0;
+  },
+
+  go(direction: 1 | -1, allowQueue = true) {
     const now = performance.now();
     if (isMoving || now < readyAt) {
+      // The longer glass-hit cooldown never buffers another hit.
+      if (allowQueue && movesUntil > 0) {
+        buffer.offer(direction, now, movesUntil);
+      }
       return;
     }
+    buffer.clear();
     const from = steps.getCurrent();
     const to = from + direction;
     if (rests[to]) {
@@ -84,12 +102,13 @@ export const steps = {
     } else if (direction > 0) {
       // There is nothing below the last chapter, so scrolling on hits the glass.
       getScene("out").hit();
+      movesUntil = 0;
       readyAt = now + HIT_COOLDOWN_MS;
     }
   },
 
   pushWheel(delta: number, stamp: number) {
-    const canStep = !isMoving && performance.now() >= readyAt;
+    const canStep = !isMoving || buffer.canQueue(performance.now(), movesUntil);
     if (isNewGesture(delta, stamp, canStep)) {
       steps.go(delta > 0 ? 1 : -1);
     }
@@ -97,8 +116,12 @@ export const steps = {
 
   /** After the scrollbar was dragged to somewhere in between: ease to the nearest resting place. */
   settle(now: number) {
-    if (isMoving && now > movesUntil) {
-      isMoving = false;
+    if (isMoving && !lenis.isLocked) {
+      steps.cancel();
+    }
+    if (!isMoving && scrollsInSteps() && now >= readyAt) {
+      const queued = buffer.take(now);
+      if (queued) steps.go(queued);
     }
     const { scroll } = lenis;
     if (isMoving || isParked || !scrollsInSteps() || Math.abs(scroll - stillAt) > 0.5) {

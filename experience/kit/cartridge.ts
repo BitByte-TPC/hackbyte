@@ -1,5 +1,6 @@
 /** Game cartridges for the sponsors. The shell shows the tier, the label shows who it is. */
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Sponsor, TierId } from "@/content/sponsors";
 import { download } from "../core/download";
 import { createCanvas, createCanvasTexture, drawCentredLines, fitScale } from "./canvasText";
@@ -114,14 +115,15 @@ const blankShell = new THREE.MeshPhysicalMaterial({
 /** The electronics of the see-through cartridge. */
 function createBoard() {
   const board = new THREE.Group();
+  const parts = new Map<THREE.Material, THREE.BoxGeometry[]>();
   const add = (
     [width, height, depth]: [number, number, number],
     [x, y, z]: [number, number, number],
     material: THREE.Material,
   ) => {
-    const part = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
-    part.position.set(x, y, z);
-    board.add(part);
+    const group = parts.get(material) ?? [];
+    group.push(new THREE.BoxGeometry(width, height, depth).translate(x, y, z));
+    parts.set(material, group);
   };
   const base = new THREE.MeshStandardMaterial({ color: "#0a1f1a", roughness: 0.6 });
   const chip = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.35 });
@@ -140,6 +142,10 @@ function createBoard() {
   }
   for (let i = 0; i < 15; i++) {
     add([0.03, 0.09, 0.026], [-0.35 + i * 0.05, -0.49, -0.028], contact);
+  }
+  // Nothing moves relative to the board. Draw each finish in a single call.
+  for (const [material, boxes] of parts) {
+    board.add(new THREE.Mesh(mergeGeometries(boxes), material));
   }
   return board;
 }

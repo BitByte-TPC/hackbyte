@@ -4,10 +4,10 @@
  */
 import * as THREE from "three";
 import { blurPass, brightPass, crtPass, seamPass } from "./postprocessing";
+import { seamRows } from "./seam";
 import { isCoarsePointer, view } from "./viewport";
 
 const MAX_PIXEL_RATIO = isCoarsePointer ? 1.5 : 1.75;
-const MIN_QUALITY = 0.5;
 
 export interface Shot {
   scene: THREE.Scene;
@@ -25,25 +25,28 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.autoClear = false;
 
-const createTarget = (samples = 0) =>
+const createTarget = (samples = 0, depthBuffer = true) =>
   new THREE.WebGLRenderTarget(4, 4, {
     type: THREE.HalfFloatType,
     samples,
+    depthBuffer,
+    resolveDepthBuffer: false,
     generateMipmaps: false,
   });
 
 const targets = {
   current: createTarget(4),
   next: createTarget(4),
-  joined: createTarget(4),
-  glowNear: createTarget(),
-  glowNearSwap: createTarget(),
-  glowFar: createTarget(),
-  glowFarSwap: createTarget(),
+  // The two inputs are already antialiased. The falling object still needs depth.
+  joined: createTarget(),
+  glowNear: createTarget(0, false),
+  glowNearSwap: createTarget(0, false),
+  glowFar: createTarget(0, false),
+  glowFarSwap: createTarget(0, false),
 };
 
 /** Holds the last frame before the glass breaks, so the shards can carry it away. */
-export const frozenFrame = new THREE.WebGLRenderTarget(4, 4);
+export const frozenFrame = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
 
 seamPass.uniforms.current.value = targets.current.texture;
 seamPass.uniforms.next.value = targets.next.texture;
@@ -76,8 +79,15 @@ function matchAspect(camera: THREE.PerspectiveCamera) {
   }
 }
 
-function drawShot({ scene, camera }: Shot, target: THREE.WebGLRenderTarget) {
+function drawShot(
+  { scene, camera }: Shot,
+  target: THREE.WebGLRenderTarget,
+  start = 0,
+  end = target.height,
+) {
   matchAspect(camera);
+  target.scissorTest = start > 0 || end < target.height;
+  target.scissor.set(0, start, target.width, end - start);
   renderer.setRenderTarget(target);
   renderer.clear();
   renderer.render(scene, camera);
@@ -85,26 +95,33 @@ function drawShot({ scene, camera }: Shot, target: THREE.WebGLRenderTarget) {
 
 let quality = 1;
 
-/** Drops the internal resolution one step. Returns false once there is nothing left to drop. */
-export function lowerQuality() {
-  if (quality <= MIN_QUALITY) {
-    return false;
-  }
-  quality *= 0.8;
-  return true;
-}
-
 export function resizeRenderer() {
   const width = innerWidth;
   const height = innerHeight;
-  const pixelRatio = Math.min(devicePixelRatio || 1, MAX_PIXEL_RATIO) * quality;
+  const pixelRatio = Math.min(devicePixelRatio || 1, MAX_PIXEL_RATIO);
+  if (width === view.width && height === view.height && pixelRatio === view.pixelRatio)
+    return false;
   Object.assign(view, { width, height, pixelRatio, aspect: width / height });
-  renderer.setPixelRatio(pixelRatio);
-  renderer.setSize(width, height, false);
+  renderer.setDrawingBufferSize(width, height, pixelRatio);
+  const canvas = renderer.domElement;
+  crtPass.uniforms.resolution.value.set(canvas.width, canvas.height);
+  crtPass.uniforms.cell.value = Math.max(2, Math.round(3 * pixelRatio));
+  resizeBuffers(quality);
+  return true;
+}
 
-  const pixelWidth = Math.round(width * pixelRatio);
-  const pixelHeight = Math.round(height * pixelRatio);
-  for (const target of [targets.current, targets.next, targets.joined, frozenFrame]) {
+/** Keep the output grid, HTML, scroll track and any in-flight shards intact. */
+export function resizeBuffers(nextQuality: number) {
+  quality = nextQuality;
+  const { width, height, pixelRatio } = view;
+  // Only apply the scene budget after sustained overload at native quality.
+  const ratio =
+    quality === 1
+      ? pixelRatio
+      : Math.min(pixelRatio, Math.sqrt(2_100_000 / (width * height))) * quality;
+  const pixelWidth = Math.max(1, Math.round(width * ratio));
+  const pixelHeight = Math.max(1, Math.round(height * ratio));
+  for (const target of [targets.current, targets.next, targets.joined]) {
     target.setSize(pixelWidth, pixelHeight);
   }
   const setFraction = (target: THREE.WebGLRenderTarget, divisor: number) =>
@@ -116,39 +133,23 @@ export function resizeRenderer() {
   setFraction(targets.glowNearSwap, 4);
   setFraction(targets.glowFar, 16);
   setFraction(targets.glowFarSwap, 16);
-
-  crtPass.uniforms.resolution.value.set(pixelWidth, pixelHeight);
-  crtPass.uniforms.cell.value = Math.max(2, Math.round(3 * pixelRatio));
 }
 
-/** Compiles a scene's shaders without blocking the page, where the browser can do that. */
+// Match the HDR scene format without allocating the second full-size scene at startup.
+const warmup = createTarget(4);
+warmup.setSize(32, 32);
+
+/** Three's compileAsync also handles browsers without KHR_parallel_shader_compile. */
 export function compile({ scene, camera }: Shot) {
   matchAspect(camera);
-  renderer.setRenderTarget(targets.next);
-  const compiled = renderer.compileAsync(scene, camera);
-  // While nothing is being drawn, the browser may sit on this work for a second before it starts.
-  renderer.getContext().flush();
-  return compiled;
-}
-
-/**
- * Draws a scene once, off screen, with everything visible. The first draw uploads textures, so it
- * should happen before anyone scrolls there.
- */
-export function prewarm(shot: Shot) {
-  const saved: [THREE.Object3D, boolean, boolean][] = [];
-  shot.scene.traverse((object) => {
-    if (object instanceof THREE.Light) {
-      return;
-    }
-    saved.push([object, object.visible, object.frustumCulled]);
-    object.visible = true;
-    object.frustumCulled = false;
-  });
-  drawShot(shot, targets.next);
-  for (const [object, visible, frustumCulled] of saved) {
-    object.visible = visible;
-    object.frustumCulled = frustumCulled;
+  const previous = renderer.getRenderTarget();
+  renderer.setRenderTarget(warmup);
+  try {
+    const compiled = renderer.compileAsync(scene, camera);
+    renderer.getContext().flush();
+    return compiled;
+  } finally {
+    renderer.setRenderTarget(previous);
   }
 }
 
@@ -159,9 +160,20 @@ function drawOverSeam({ scene, camera }: Shot) {
   renderer.render(scene, camera);
 }
 
-export function prewarmSeam(handover: Shot) {
-  runPass(seamPass, targets.joined);
-  drawOverSeam(handover);
+/** Upload visible geometry and textures only. Leave the scene's visibility rules intact. */
+export function prewarm(shot: Shot, seam = false) {
+  const previous = renderer.getRenderTarget();
+  try {
+    if (seam) {
+      // The second full-size target may not have been allocated yet.
+      seamPass.uniforms.next.value = targets.current.texture;
+      runPass(seamPass, warmup);
+    }
+    drawShot(shot, warmup);
+  } finally {
+    if (seam) seamPass.uniforms.next.value = targets.next.texture;
+    renderer.setRenderTarget(previous);
+  }
 }
 
 function blur(target: THREE.WebGLRenderTarget, swap: THREE.WebGLRenderTarget, source = target) {
@@ -189,25 +201,41 @@ export function present(
   transition: Transition | null = null,
   target: THREE.WebGLRenderTarget | null = null,
 ) {
-  drawShot(shot, targets.current);
   let film = targets.current;
   if (transition) {
-    drawShot(transition.next, targets.next);
+    const { rows, currentEnd, nextStart } = seamRows(
+      view.height,
+      targets.current.height,
+      transition.progress,
+    );
+    drawShot(shot, targets.current, 0, currentEnd);
+    drawShot(transition.next, targets.next, nextStart);
     seamPass.uniforms.progress.value = transition.progress;
-    seamPass.uniforms.grid.value.set(Math.round(view.width / 14), Math.round(view.height / 14));
+    seamPass.uniforms.grid.value.set(Math.round(view.width / 14), rows);
     runPass(seamPass, targets.joined);
     if (transition.handover) {
       drawOverSeam(transition.handover);
     }
     film = targets.joined;
+  } else {
+    drawShot(shot, targets.current);
   }
 
-  brightPass.uniforms.source.value = film.texture;
-  brightPass.uniforms.texel.value.set(1.3 / targets.glowNear.width, 1.3 / targets.glowNear.height);
-  runPass(brightPass, targets.glowNear);
-  blur(targets.glowNear, targets.glowNearSwap);
-  blur(targets.glowFar, targets.glowFarSwap, targets.glowNear);
+  if (crtPass.uniforms.glow.value > 0) {
+    brightPass.uniforms.source.value = film.texture;
+    brightPass.uniforms.texel.value.set(
+      1.3 / targets.glowNear.width,
+      1.3 / targets.glowNear.height,
+    );
+    runPass(brightPass, targets.glowNear);
+    blur(targets.glowNear, targets.glowNearSwap);
+    blur(targets.glowFar, targets.glowFarSwap, targets.glowNear);
+  }
 
   crtPass.uniforms.source.value = film.texture;
+  // Size the capture only when taking a new one. Resizing erases the old texture.
+  if (target === frozenFrame) {
+    target.setSize(renderer.domElement.width, renderer.domElement.height);
+  }
   runPass(crtPass, target);
 }

@@ -12,6 +12,7 @@ import { getScene } from "./scenes";
 import { jumpTo, lenis, steps } from "./scroll";
 import { scrollsInSteps, state } from "./state";
 import { fromRelative, toRelative } from "./story";
+import { pauseWarmup } from "./warmup";
 
 const CONTROLS = "a, button, summary";
 const SWIPE_PX = 38;
@@ -105,6 +106,7 @@ function listenToPointer() {
   addEventListener(
     "pointermove",
     (event) => {
+      pauseWarmup();
       Object.assign(pointer, toClipSpace(event.clientX, event.clientY), {
         hasMoved: true,
         overControl: closest(event, CONTROLS) !== null,
@@ -156,6 +158,10 @@ function listenToWheel() {
 
 function listenToTouch() {
   let swipe: { x: number; y: number; isDone: boolean } | null = null;
+  addEventListener("touchcancel", () => {
+    swipe = null;
+    steps.clearPending();
+  });
   addEventListener(
     "touchstart",
     (event) => {
@@ -194,13 +200,19 @@ function listenToTouch() {
 
 /** Returns true when the key was a way to scroll. */
 function scrollWithKey(event: KeyboardEvent) {
-  if (!scrollsInSteps() || event.metaKey || event.ctrlKey || event.altKey) {
+  if (
+    !scrollsInSteps() ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    isInsideScroller(event)
+  ) {
     return false;
   }
   const isSpace = event.key === " " && state.scene !== "claw" && !closest(event, CONTROLS);
   const direction = isSpace ? (event.shiftKey ? -1 : 1) : SCROLL_KEYS[event.key];
   if (direction) {
-    steps.go(direction);
+    steps.go(direction, !event.repeat);
   } else if (event.key === "Home") {
     navigation.navigate("/#hero");
   } else if (event.key === "End") {
@@ -251,6 +263,7 @@ function listenForTakeover() {
     addEventListener(
       type,
       (event) => {
+        pauseWarmup();
         if (!isFocusKey(event) && !isPlayButtonPress(event)) {
           autoplay.stop();
         }

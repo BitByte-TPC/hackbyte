@@ -26,11 +26,13 @@ function getTrackHeight() {
 
 /** Fits everything to the window. Also runs when the page changes, because its length does. */
 export function layout() {
-  resizeRenderer();
+  const resized = resizeRenderer();
   layoutStory(view.height);
   hud.setTrackHeight(getTrackHeight());
-  for (const scene of getBuiltScenes()) {
-    scene.resize?.();
+  if (resized) {
+    for (const scene of getBuiltScenes()) {
+      scene.resize?.();
+    }
   }
   lenis.resize();
 }

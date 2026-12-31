@@ -224,6 +224,7 @@ export function showPerson(index: number) {
 
 function openMenu() {
   autoplay.stop();
+  steps.cancel();
   coveredByMenu = {
     section: state.section,
     scene: state.scene,
@@ -232,8 +233,6 @@ function openMenu() {
   lenis.stop();
   hud.setMenuOpen(true);
   cutTo("menu", "menu", "dark", 0.8);
-  // Starts the download, so the photos are there if that is where the visitor goes next.
-  getScene("photos");
 }
 
 /** @param silently another scene is about to take over, so there is no cut back */
@@ -253,6 +252,7 @@ export function closeMenu({ silently = false } = {}) {
 export const toggleMenu = () => (coveredByMenu ? closeMenu() : openMenu());
 
 export function toggleAutoplay() {
+  steps.clearPending();
   if (autoplay.isPlaying) {
     autoplay.stop();
     return;

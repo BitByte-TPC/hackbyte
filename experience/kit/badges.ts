@@ -94,13 +94,18 @@ function buildPin(name: PinName) {
 
 const pins = new Map<PinName, THREE.Group>();
 
-export function createPin(name: PinName) {
+/** Extrude the two outlines and start the print download before the cabinet needs it. */
+export function preparePin(name: PinName) {
   let pin = pins.get(name);
   if (!pin) {
     pin = buildPin(name);
     pins.set(name, pin);
   }
-  return pin.clone();
+  return pin;
+}
+
+export function createPin(name: PinName) {
+  return preparePin(name).clone();
 }
 
 export function createGhostBadge() {

@@ -6,6 +6,7 @@ import { COLORS } from "./materials";
 type Vector = [x: number, y: number, z: number];
 
 const environments = new Map<string, THREE.Texture>();
+let dynamicSun: THREE.DirectionalLight | undefined;
 
 /**
  * A photographer's black room with strip lights. This is what every glossy thing reflects.
@@ -93,6 +94,18 @@ export function addSun(
       near: 0.1,
       far: 40,
     });
+    // Each stage has one shadow-casting sun. Three clears and redraws it before
+    // shading that stage, even when two stages are joined. Reuse the first
+    // dynamic sun's storage; the monitor's cached shadow must stay separate.
+    scene.onBeforeRender = () => {
+      if (!light.shadow.autoUpdate || light.shadow.map) return;
+      if (dynamicSun?.shadow.map) {
+        light.shadow.map = dynamicSun.shadow.map;
+        light.shadow.camera.updateProjectionMatrix();
+      } else {
+        dynamicSun = light;
+      }
+    };
   }
   return light;
 }
